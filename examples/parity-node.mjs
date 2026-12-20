@@ -1,0 +1,145 @@
+// Full-vector WASM cross-runtime parity (#390 deliverable 4):
+// executes the sealed ceradoc-adoc artifact through the wasm32 build
+// against every Ruby-generated fixture under tests/fixtures/ and
+// asserts identical raw capture trees under the slice-to-string contract.
+//
+// Run after `npm run build:wasm`:
+//   node examples/parity-node.mjs
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const crateRoot = join(here, '..');
+const pkg = join(crateRoot, 'pkg');
+const fixturesDir = join(crateRoot, 'tests', 'fixtures');
+
+const wasm = await import(join(pkg, 'ceradoc.js'));
+await wasm.default({ module_or_path: await readFile(join(pkg, 'ceradoc_bg.wasm')) });
+
+const artifact = await readFile(
+  join(crateRoot, 'grammar', 'ceradoc-adoc.artifact.json'),
+  'utf8'
+);
+
+function isTerminal(obj) {
+  if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) return false;
+  const keys = Object.keys(obj);
+  return (
+    keys.length === 5 &&
+    Object.hasOwn(obj, 'value') &&
+    Object.hasOwn(obj, 'line') &&
+    Object.hasOwn(obj, 'column') &&
+    Object.hasOwn(obj, 'offset') &&
+    Object.hasOwn(obj, 'length')
+  );
+}
+
+function normalizeTerminals(value) {
+  if (Array.isArray(value)) return value.map(normalizeTerminals);
+  if (isTerminal(value)) return value.value ?? null;
+  if (value !== null && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = normalizeTerminals(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+const files = (await readdir(fixturesDir)).filter((f) => f.endsWith('.input.adoc')).sort();
+assert(files.length > 100, `expected > 100 fixtures, found ${files.length}`);
+
+const failures = [];
+for (const file of files) {
+  const name = file.slice(0, -'.input.adoc'.length);
+  const input = await readFile(join(fixturesDir, file), 'utf8');
+  const expected = JSON.parse(await readFile(join(fixturesDir, `${name}.raw.json`), 'utf8'));
+  try {
+    const actual = normalizeTerminals(JSON.parse(wasm.parseShape(artifact, 'document', input)));
+    assert.deepStrictEqual(actual, expected);
+  } catch (err) {
+    failures.push(`${name}: ${err.message}`);
+  }
+}
+
+assert.equal(failures.length, 0, `${failures.length} divergent fixtures:\n${failures.join('\n')}`);
+console.log(`WASM raw-tree parity OK: ${files.length}/${files.length} sealed vectors match Ruby`);
+
+// Inflated-tree parity (#541): parse (raw tree + native Rust bindings
+// hooks + schema materialization) equals the sealed format-model vector
+// JSON, frontmatter handling included.
+async function collectJson(dir) {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await collectJson(path)));
+    else if (entry.name.endsWith('.json')) out.push(path);
+  }
+  return out;
+}
+
+const vectorsRoot = join(crateRoot, 'roundtrip', 'vectors', 'asciidoc', 'format-model');
+const vectorFiles = (await collectJson(vectorsRoot)).sort();
+assert(vectorFiles.length >= 100, `expected the sealed vector set, found ${vectorFiles.length}`);
+
+const inflatedFailures = [];
+for (const jsonPath of vectorFiles) {
+  const inputPath = jsonPath.replace(/\.json$/, '.input');
+  const input = await readFile(inputPath, 'utf8');
+  const expected = JSON.parse(await readFile(jsonPath, 'utf8'));
+  const name = jsonPath.slice(vectorsRoot.length + 1);
+  try {
+    const actual = JSON.parse(wasm.parse(artifact, 'document', input));
+    assert.deepStrictEqual(actual, expected);
+  } catch (err) {
+    inflatedFailures.push(`${name}: ${err.message.slice(0, 300)}`);
+  }
+}
+assert.equal(
+  inflatedFailures.length,
+  0,
+  `${inflatedFailures.length} divergent inflated vectors:\n${inflatedFailures.join('\n')}`
+);
+console.log(`WASM inflated-tree parity OK: ${vectorFiles.length}/${vectorFiles.length} vectors match Ruby`);
+
+
+// Full-pipeline parity (#544): AsciiDoc parse -> CoreModel, Ash -> CoreModel -> AsciiDoc,
+// and AsciiDoc -> Markdown bytes-in/bytes-out, all through the WASM projection.
+const fixturesDir2 = join(crateRoot, 'tests', 'fixtures');
+const hubRoot = join(crateRoot, 'roundtrip', 'vectors', 'asciidoc', 'hub');
+const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));
+const roundtripExpected = await readJson(join(fixturesDir2, 'adoc_roundtrip_expected.json'));
+const toMdExpected = await readJson(join(fixturesDir2, 'adoc_to_markdown_expected.json'));
+const hubFiles = (await collectJson(hubRoot)).sort();
+assert.equal(hubFiles.length, 109, `expected 109 hub vectors, found ${hubFiles.length}`);
+
+const pipelineFailures = [];
+for (const hubPath of hubFiles) {
+  const rel = hubPath.slice(hubRoot.length + 1).replace(/\.json$/, '');
+  const input = await readFile(hubPath.replace(/\.json$/, '.input'), 'utf8');
+  const expectedHub = await readJson(hubPath);
+  try {
+    const actualHub = JSON.parse(wasm.parseToCore(artifact, input));
+    assert.deepStrictEqual(actualHub, expectedHub);
+
+    const adocOut = wasm.toAdoc(artifact, input);
+    assert.equal(adocOut, roundtripExpected[rel]);
+
+    const coreOut = wasm.serializeCoreToAdoc(artifact, JSON.stringify(expectedHub));
+    assert.equal(coreOut, roundtripExpected[rel]);
+
+    const mdOut = wasm.convertAsciidocToMarkdown(artifact, input);
+    assert.equal(mdOut, toMdExpected[rel]);
+  } catch (err) {
+    pipelineFailures.push(`${rel}: ${err.message.slice(0, 300)}`);
+  }
+}
+assert.equal(
+  pipelineFailures.length,
+  0,
+  `${pipelineFailures.length} full-pipeline divergences:\n${pipelineFailures.join('\n')}`
+);
+console.log(`WASM full-pipeline parity OK: ${hubFiles.length}/${hubFiles.length} AsciiDoc vectors`);

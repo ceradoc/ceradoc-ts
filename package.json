@@ -1,0 +1,34 @@
+{
+  "name": "ceradoc",
+  "version": "0.1.0",
+  "description": "Ceradoc TypeScript/WASM binding: sealed-PARG AsciiDoc/Markdown engine and CoreModel transforms",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "pkg/"
+  ],
+  "scripts": {
+    "build:wasm": "wasm-pack build --release --target web --out-dir pkg",
+    "build": "npm run build:wasm && tsc -p tsconfig.json && cp src/models_gen.d.ts dist/",
+    "parity": "node examples/parity-node.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ceradoc/ceradoc-ts"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

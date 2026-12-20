@@ -1,0 +1,42 @@
+name: Release npm (ceradoc)
+
+# Trusted publishing (keyless OIDC) on npmjs.com for package `ceradoc`:
+# repository ceradoc/ceradoc-ts, workflow publish.yml, environment blank,
+# and the "Allow npm publish" action enabled (new trusted-publisher
+# configurations default to staged publish only).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: 'v0.13.1'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install
+      - name: Build wasm + TypeScript
+        run: npm run build
+      - name: Full-vector WASM parity
+        run: node examples/parity-node.mjs
+      - name: Publish with provenance
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # bootstrap first publish; OIDC takes over once configured
