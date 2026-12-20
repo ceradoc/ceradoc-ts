@@ -191,3 +191,23 @@ assert.equal(
   `${mdFailures.length} Markdown divergences:\n${mdFailures.join('\n')}`
 );
 console.log(`WASM Markdown parity OK: ${mdFiles.length}/${mdFiles.length} vectors`);
+
+const mdToAdocExpected = await readJson(join(fixturesDir2, 'markdown_to_asciidoc_expected.json'));
+const conversionFailures = [];
+for (const [rel, want] of Object.entries(mdToAdocExpected)) {
+  const input = await readFile(join(mdHubRoot, `${rel}.input`), 'utf8');
+  try {
+    const actual = wasm.convertMarkdownToAsciidoc(input);
+    assert.equal(actual, want);
+  } catch (err) {
+    conversionFailures.push(`${rel}: ${err.message.slice(0, 200)}`);
+  }
+}
+assert.equal(
+  conversionFailures.length,
+  0,
+  `${conversionFailures.length} Markdown -> AsciiDoc divergences:\n${conversionFailures.join('\n')}`
+);
+console.log(
+  `WASM Markdown -> AsciiDoc parity OK: ${Object.keys(mdToAdocExpected).length}/${Object.keys(mdToAdocExpected).length} vectors`
+);
