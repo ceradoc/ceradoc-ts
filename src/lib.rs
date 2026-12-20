@@ -4,6 +4,17 @@
 
     use wasm_bindgen::prelude::*;
 
+    /// The sealed AsciiDoc artifact bundled into the wasm package; used
+    /// when `initCeradoc()` is called without explicit artifact text.
+    const DEFAULT_ADOC_ARTIFACT: &str =
+        include_str!("../grammar/ceradoc-adoc.artifact.json");
+
+    /// Return the bundled sealed AsciiDoc artifact JSON text.
+    #[wasm_bindgen(js_name = defaultArtifact)]
+    pub fn default_artifact() -> String {
+        DEFAULT_ADOC_ARTIFACT.to_string()
+    }
+
     /// Parse `input` from the artifact's named entry and inflate
     /// through the embedded model-bindings table; returns the inflated
     /// tree as JSON text.
@@ -52,4 +63,69 @@
     pub fn parse_shape(artifact_json: &str, entry: &str, input: &str) -> Result<String, String> {
         let value = ceradoc_core::parse_shape(artifact_json, entry, input)?;
         serde_json::to_string(&value).map_err(|e| e.to_string())
+    }
+
+    fn parse_json(text: &str, what: &str) -> Result<serde_json::Value, String> {
+        serde_json::from_str(text).map_err(|e| format!("{what} json: {e}"))
+    }
+
+    fn to_json(value: &serde_json::Value) -> Result<String, String> {
+        serde_json::to_string(value).map_err(|e| e.to_string())
+    }
+
+    /// Parse Markdown input into the format-model JSON.
+    #[wasm_bindgen(js_name = parseMarkdown)]
+    pub fn parse_markdown(input: &str) -> Result<String, String> {
+        to_json(&ceradoc_core::parse_markdown(input)?)
+    }
+
+    /// Parse Markdown input directly to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = parseMarkdownToCore)]
+    pub fn parse_markdown_to_core(input: &str) -> Result<String, String> {
+        let format_model = ceradoc_core::parse_markdown(input)?;
+        to_json(&ceradoc_core::md_to_core(&format_model)?)
+    }
+
+    /// Transform a Markdown format-model JSON to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = markdownToCore)]
+    pub fn markdown_to_core(format_model_json: &str) -> Result<String, String> {
+        let format_model = parse_json(format_model_json, "markdown format model")?;
+        to_json(&ceradoc_core::md_to_core(&format_model)?)
+    }
+
+    /// Transform a CoreModel hub JSON to the Markdown format-model JSON.
+    #[wasm_bindgen(js_name = markdownFromCore)]
+    pub fn markdown_from_core(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        to_json(&ceradoc_core::md_from_core(&core)?)
+    }
+
+    /// Serialize a Markdown format-model JSON to Markdown text.
+    #[wasm_bindgen(js_name = serializeMarkdown)]
+    pub fn serialize_markdown(format_model_json: &str) -> Result<String, String> {
+        let format_model = parse_json(format_model_json, "markdown format model")?;
+        ceradoc_core::serialize_md_model(&format_model)
+    }
+
+    /// Serialize a CoreModel hub JSON to Markdown text.
+    #[wasm_bindgen(js_name = serializeCoreToMarkdown)]
+    pub fn serialize_core_to_markdown(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        let format_model = ceradoc_core::md_from_core(&core)?;
+        ceradoc_core::serialize_md_model(&format_model)
+    }
+
+    /// Serialize a CoreModel hub JSON to AsciiDoc text (artifact-free).
+    #[wasm_bindgen(js_name = serializeCoreToAsciidoc)]
+    pub fn serialize_core_to_asciidoc(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        ceradoc_core::adoc_serialize::adoc_to_adoc(&core)
+    }
+
+    /// Markdown -> AsciiDoc bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertMarkdownToAsciidoc)]
+    pub fn convert_markdown_to_asciidoc(input: &str) -> Result<String, String> {
+        let format_model = ceradoc_core::parse_markdown(input)?;
+        let core = ceradoc_core::md_to_core(&format_model)?;
+        ceradoc_core::adoc_serialize::adoc_to_adoc(&core)
     }

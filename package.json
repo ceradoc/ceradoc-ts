@@ -2,6 +2,7 @@
   "name": "ceradoc",
   "version": "0.1.0",
   "description": "Ceradoc TypeScript/WASM binding: sealed-PARG AsciiDoc/Markdown engine and CoreModel transforms",
+  "keywords": ["ceradoc", "asciidoc", "markdown", "document", "conversion", "wasm"],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -9,7 +10,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./pkg/ceradoc_bg.wasm": "./pkg/ceradoc_bg.wasm"
   },
   "files": [
     "dist/",

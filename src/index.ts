@@ -1,13 +1,34 @@
 /**
- * The typed TS wrapper for the ceradoc-rs WASM build (#390 stage 3).
+ * Typed TypeScript wrapper for the ceradoc-rs WASM engine.
  *
- * The wasm module speaks JSON text; this wrapper loads the artifact
- * once and exposes typed parse functions. The browser/Node parse demo
- * (examples/parse-node.mjs) runs this end to end against the
- * repository's sealed artifact.
+ * The wasm module exchanges JSON text; this wrapper loads the sealed
+ * artifact once and exposes typed parse, transform, serialize, and
+ * convert methods for AsciiDoc and Markdown.
  */
-import init, { parse as wasmParse, parseShape as wasmParseShape } from '../pkg/ceradoc.js';
+import init, {
+  defaultArtifact as wasmDefaultArtifact,
+  markdownFromCore as wasmMarkdownFromCore,
+  markdownToCore as wasmMarkdownToCore,
+  parse as wasmParse,
+  parseMarkdown as wasmParseMarkdown,
+  parseMarkdownToCore as wasmParseMarkdownToCore,
+  parseShape as wasmParseShape,
+  parseToCore as wasmParseToCore,
+  serializeCoreToAdoc as wasmSerializeCoreToAdoc,
+  serializeCoreToAsciidoc as wasmSerializeCoreToAsciidoc,
+  serializeCoreToMarkdown as wasmSerializeCoreToMarkdown,
+  serializeMarkdown as wasmSerializeMarkdown,
+  convertAsciidocToMarkdown as wasmConvertAsciidocToMarkdown,
+  convertMarkdownToAsciidoc as wasmConvertMarkdownToAsciidoc,
+  toAdoc as wasmToAdoc,
+} from '../pkg/ceradoc.js';
+import type { InitInput } from '../pkg/ceradoc.js';
 import type { AdocModel, CoreModel, MdModel } from './models_gen.d';
+
+/** Optional override for loading `ceradoc_bg.wasm` (browser URL, bytes, module). */
+export type WasmInit =
+  | InitInput
+  | { module_or_path: InitInput | Promise<InitInput> };
 
 /** A raw capture tree: engine terminals arrive position-annotated. */
 export type RawTree = unknown;
@@ -18,26 +39,160 @@ export type RawTree = unknown;
  */
 export type InflatedTree = AdocModel | CoreModel | MdModel;
 
-export interface CeradocRs {
+/** Formats this build converts between. */
+export type Format = 'asciidoc' | 'markdown';
+
+/** A model object or its JSON text, accepted by every serialize/transform call. */
+export type ModelInput<T> = T | string;
+
+export interface CeradocEngine {
   /** The raw capture tree (the Ruby GrammarBackend.parse surface). */
   parseShape(entry: string, input: string): RawTree;
   /** Parse + inflate through the embedded model-bindings table. */
   parse(entry: string, input: string): InflatedTree;
+  /** Parse AsciiDoc input into the AsciiDoc format model. */
+  parseAsciidoc(input: string): AdocModel;
+  /** Parse Markdown input into the Markdown format model. */
+  parseMarkdown(input: string): MdModel;
+  /** Parse AsciiDoc input into the CoreModel hub. */
+  parseToCore(input: string): CoreModel;
+  /** Parse Markdown input into the CoreModel hub. */
+  parseMarkdownToCore(input: string): CoreModel;
+  /** Parse AsciiDoc input and serialize back to AsciiDoc. */
+  toAdoc(input: string): string;
+  /** Transform a Markdown format model to the CoreModel hub. */
+  markdownToCore(formatModel: ModelInput<MdModel>): CoreModel;
+  /** Transform a CoreModel hub to the Markdown format model. */
+  markdownFromCore(core: ModelInput<CoreModel>): MdModel;
+  /** Serialize a Markdown format model to Markdown text. */
+  serializeMarkdown(formatModel: ModelInput<MdModel>): string;
+  /** Serialize a CoreModel hub to AsciiDoc text. */
+  serializeCoreToAdoc(core: ModelInput<CoreModel>): string;
+  /** Serialize a CoreModel hub to AsciiDoc text (artifact-free lane). */
+  serializeCoreToAsciidoc(core: ModelInput<CoreModel>): string;
+  /** Serialize a CoreModel hub to Markdown text. */
+  serializeCoreToMarkdown(core: ModelInput<CoreModel>): string;
+  /** AsciiDoc -> Markdown bytes-in/bytes-out conversion. */
+  convertAsciidocToMarkdown(input: string): string;
+  /** Markdown -> AsciiDoc bytes-in/bytes-out conversion. */
+  convertMarkdownToAsciidoc(input: string): string;
+  /** Convert between AsciiDoc and Markdown text. */
+  convert(input: string, from: Format, to: Format): string;
+}
+
+function asJson<T>(value: ModelInput<T>): string {
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+function parseModel<T>(text: string): T {
+  return JSON.parse(text) as T;
+}
+
+function isNodeRuntime(): boolean {
+  const proc = (globalThis as { process?: { versions?: { node?: string } } }).process;
+  return typeof proc?.versions?.node === 'string';
+}
+
+async function loadNodeWasm(): Promise<Uint8Array> {
+  const dynamicImport = (specifier: string): Promise<Record<string, unknown>> =>
+    import(/* webpackIgnore: true */ /* @vite-ignore */ specifier);
+  const fs = (await dynamicImport('node:fs/promises')) as {
+    readFile(path: string): Promise<Uint8Array>;
+  };
+  const url = (await dynamicImport('node:url')) as {
+    fileURLToPath(fileUrl: string): string;
+  };
+  const path = (await dynamicImport('node:path')) as {
+    dirname(path: string): string;
+    join(...parts: string[]): string;
+  };
+  const dir = path.dirname(url.fileURLToPath(import.meta.url));
+  return fs.readFile(path.join(dir, '..', 'pkg', 'ceradoc_bg.wasm'));
 }
 
 /**
  * Initialize the WASM core against a sealed artifact's JSON text.
  * The text must be the original sealed bytes — the engine verifies
  * the byte checksum before executing.
+ *
+ * In browsers the wasm binary is fetched relative to the module; in
+ * Node it is read from the installed package's `pkg/` directory. Pass
+ * `wasmInit` to supply a custom URL, bytes, or compiled module.
  */
-export async function initCeradoc(artifactJson: string): Promise<CeradocRs> {
-  await init();
-  return {
+export async function initCeradoc(
+  artifactJson?: string,
+  wasmInit?: WasmInit,
+): Promise<CeradocEngine> {
+  if (wasmInit !== undefined) {
+    await init(wasmInit);
+  } else if (isNodeRuntime()) {
+    await init({ module_or_path: await loadNodeWasm() });
+  } else {
+    await init();
+  }
+  const artifact = artifactJson ?? wasmDefaultArtifact();
+
+  const engine: CeradocEngine = {
     parseShape(entry: string, input: string): RawTree {
-      return JSON.parse(wasmParseShape(artifactJson, entry, input));
+      return JSON.parse(wasmParseShape(artifact, entry, input));
     },
     parse(entry: string, input: string): InflatedTree {
-      return JSON.parse(wasmParse(artifactJson, entry, input));
+      return JSON.parse(wasmParse(artifact, entry, input));
+    },
+    parseAsciidoc(input: string): AdocModel {
+      return JSON.parse(wasmParse(artifact, 'document', input)) as AdocModel;
+    },
+    parseMarkdown(input: string): MdModel {
+      return parseModel<MdModel>(wasmParseMarkdown(input));
+    },
+    parseToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseToCore(artifact, input));
+    },
+    parseMarkdownToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseMarkdownToCore(input));
+    },
+    toAdoc(input: string): string {
+      return wasmToAdoc(artifact, input);
+    },
+    markdownToCore(formatModel: ModelInput<MdModel>): CoreModel {
+      return parseModel<CoreModel>(wasmMarkdownToCore(asJson(formatModel)));
+    },
+    markdownFromCore(core: ModelInput<CoreModel>): MdModel {
+      return parseModel<MdModel>(wasmMarkdownFromCore(asJson(core)));
+    },
+    serializeMarkdown(formatModel: ModelInput<MdModel>): string {
+      return wasmSerializeMarkdown(asJson(formatModel));
+    },
+    serializeCoreToAdoc(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToAdoc(artifact, asJson(core));
+    },
+    serializeCoreToAsciidoc(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToAsciidoc(asJson(core));
+    },
+    serializeCoreToMarkdown(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToMarkdown(asJson(core));
+    },
+    convertAsciidocToMarkdown(input: string): string {
+      return wasmConvertAsciidocToMarkdown(artifact, input);
+    },
+    convertMarkdownToAsciidoc(input: string): string {
+      return wasmConvertMarkdownToAsciidoc(input);
+    },
+    convert(input: string, from: Format, to: Format): string {
+      if (from === 'asciidoc' && to === 'markdown') {
+        return engine.convertAsciidocToMarkdown(input);
+      }
+      if (from === 'markdown' && to === 'asciidoc') {
+        return engine.convertMarkdownToAsciidoc(input);
+      }
+      if (from === 'asciidoc' && to === 'asciidoc') {
+        return engine.toAdoc(input);
+      }
+      if (from === 'markdown' && to === 'markdown') {
+        return engine.serializeMarkdown(engine.parseMarkdown(input));
+      }
+      throw new Error(`unsupported conversion: ${from} -> ${to}`);
     },
   };
+  return engine;
 }

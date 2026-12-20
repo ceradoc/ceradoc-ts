@@ -36,6 +36,8 @@ jobs:
         run: npm run build
       - name: Full-vector WASM parity
         run: node examples/parity-node.mjs
+      - name: Typed wrapper smoke
+        run: node examples/convert-node.mjs
       - name: Publish with provenance
         run: npm publish --access public --provenance
         env:

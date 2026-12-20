@@ -131,6 +131,9 @@ for (const hubPath of hubFiles) {
     const coreOut = wasm.serializeCoreToAdoc(artifact, JSON.stringify(expectedHub));
     assert.equal(coreOut, roundtripExpected[rel]);
 
+    const coreFreeOut = wasm.serializeCoreToAsciidoc(JSON.stringify(expectedHub));
+    assert.equal(coreFreeOut, roundtripExpected[rel]);
+
     const mdOut = wasm.convertAsciidocToMarkdown(artifact, input);
     assert.equal(mdOut, toMdExpected[rel]);
   } catch (err) {
@@ -143,3 +146,48 @@ assert.equal(
   `${pipelineFailures.length} full-pipeline divergences:\n${pipelineFailures.join('\n')}`
 );
 console.log(`WASM full-pipeline parity OK: ${hubFiles.length}/${hubFiles.length} AsciiDoc vectors`);
+
+// Markdown parity: parse, hub transforms, and serialization through the
+// shared WASM engine against the sealed Markdown vectors.
+const mdRoot = join(crateRoot, 'roundtrip', 'vectors', 'markdown');
+const mdFormatRoot = join(mdRoot, 'format-model');
+const mdHubRoot = join(mdRoot, 'hub');
+const mdFiles = (await collectJson(mdFormatRoot)).sort();
+assert.equal(mdFiles.length, 239, `expected 239 markdown vectors, found ${mdFiles.length}`);
+const mdSerialized = await readJson(join(fixturesDir2, 'markdown_serialized.json'));
+const mdFromCoreExpected = await readJson(join(fixturesDir2, 'markdown_from_core.json'));
+
+const mdFailures = [];
+for (const mdPath of mdFiles) {
+  const rel = mdPath.slice(mdFormatRoot.length + 1);
+  const input = await readFile(mdPath.replace(/\.json$/, '.input'), 'utf8');
+  const expectedModel = await readJson(mdPath);
+  const expectedHub = await readJson(join(mdHubRoot, rel));
+  try {
+    const model = JSON.parse(wasm.parseMarkdown(input));
+    assert.deepStrictEqual(model, expectedModel);
+
+    const hub = JSON.parse(wasm.parseMarkdownToCore(input));
+    assert.deepStrictEqual(hub, expectedHub);
+
+    const toCore = JSON.parse(wasm.markdownToCore(JSON.stringify(expectedModel)));
+    assert.deepStrictEqual(toCore, expectedHub);
+
+    const fromCore = JSON.parse(wasm.markdownFromCore(JSON.stringify(expectedHub)));
+    assert.deepStrictEqual(fromCore, mdFromCoreExpected[rel]);
+
+    assert.equal(wasm.serializeMarkdown(JSON.stringify(expectedModel)), mdSerialized[rel]);
+    assert.equal(
+      wasm.serializeCoreToMarkdown(JSON.stringify(expectedHub)),
+      wasm.serializeMarkdown(wasm.markdownFromCore(JSON.stringify(expectedHub))),
+    );
+  } catch (err) {
+    mdFailures.push(`${rel}: ${err.message.slice(0, 300)}`);
+  }
+}
+assert.equal(
+  mdFailures.length,
+  0,
+  `${mdFailures.length} Markdown divergences:\n${mdFailures.join('\n')}`
+);
+console.log(`WASM Markdown parity OK: ${mdFiles.length}/${mdFiles.length} vectors`);
