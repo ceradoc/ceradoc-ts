@@ -33,7 +33,7 @@ const core = ceradoc.parseToCore('= Title\n\nHello world.\n');
 console.log(core.type); // "DocumentElement"
 
 const markdown = ceradoc.convertAsciidocToMarkdown('= Title\n\nHello world.\n');
-console.log(markdown); // "# Title\n\nHello world."
+console.log(markdown); // "# Title\n\n\n\nHello world."
 ```
 
 The same API works in Node and browsers. The wrapper fetches `ceradoc_bg.wasm`
