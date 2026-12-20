@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "build:wasm": "wasm-pack build --release --target web --out-dir pkg",
-    "build": "npm run build:wasm && tsc -p tsconfig.json && cp src/models_gen.d.ts dist/",
+    "build": "npm run build:wasm && rm -f pkg/.gitignore && tsc -p tsconfig.json && cp src/models_gen.d.ts dist/",
     "parity": "node examples/parity-node.mjs"
   },
   "repository": {
