@@ -31,3 +31,5 @@ jobs:
         run: node examples/parity-node.mjs
       - name: Typed wrapper smoke
         run: node examples/convert-node.mjs
+      - name: Check npm package contents
+        run: node scripts/check-package.mjs
