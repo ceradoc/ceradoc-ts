@@ -12,7 +12,7 @@
     /// Return the bundled sealed AsciiDoc artifact JSON text.
     #[wasm_bindgen(js_name = defaultArtifact)]
     pub fn default_artifact() -> String {
-        DEFAULT_ADOC_ARTIFACT.to_string()
+        DEFAULT_ADOC_ARTIFACT.replace("\r\n", "\n")
     }
 
     /// Parse `input` from the artifact's named entry and inflate
