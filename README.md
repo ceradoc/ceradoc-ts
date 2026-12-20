@@ -1,12 +1,101 @@
-# ceradoc-ts
+# ceradoc
 
-TypeScript/WASM package for Ceradoc, published to npm as `ceradoc`.
-Built with wasm-bindgen/wasm-pack from the `ceradoc-rs` engine.
+TypeScript/WASM binding for the Ceradoc document engine. It parses AsciiDoc
+and Markdown through the shared sealed-PARG engine (`ceradoc-rs`), exposes the
+typed format models and CoreModel hub, and performs byte-exact
+AsciiDoc/Markdown conversion in the browser or Node.
+
+The package is published to npm as `ceradoc`. The Rust engine lives in
+[`ceradoc/ceradoc-rs`](https://github.com/ceradoc/ceradoc-rs); the Ruby and
+Python bindings are [`ceradoc-ruby`](https://github.com/ceradoc/ceradoc-ruby)
+and [`ceradoc-py`](https://github.com/ceradoc/ceradoc-py).
+
+## Install
+
+```bash
+npm install ceradoc
+```
+
+The package ships the compiled WebAssembly binary; no Rust toolchain is
+needed.
+
+## Quick start
+
+`initCeradoc()` needs no arguments: the sealed AsciiDoc grammar artifact is
+bundled into the package.
 
 ```ts
 import { initCeradoc } from 'ceradoc';
 
-const artifact = await (await fetch('./ceradoc-adoc.artifact.json')).text();
-const core = await initCeradoc(artifact);
-console.log(core.parse('document', '= Title\n\nhello\n'));
+const ceradoc = await initCeradoc();
+
+const core = ceradoc.parseToCore('= Title\n\nHello world.\n');
+console.log(core.type); // "DocumentElement"
+
+const markdown = ceradoc.convertAsciidocToMarkdown('= Title\n\nHello world.\n');
+console.log(markdown); // "# Title\n\n\n\nHello world."
 ```
+
+The same API works in Node and browsers. The wrapper fetches `ceradoc_bg.wasm`
+relative to the module in browsers and reads it from the installed package in
+Node. To pin a different sealed artifact, pass its JSON text as the first
+argument; the engine verifies the artifact checksum before running:
+
+```ts
+const ceradoc = await initCeradoc(customArtifactText);
+```
+
+To control wasm loading yourself, pass a custom init input as the second
+argument:
+
+```ts
+import wasmUrl from 'ceradoc/pkg/ceradoc_bg.wasm?url';
+const ceradoc = await initCeradoc(undefined, wasmUrl);
+```
+
+## API
+
+`initCeradoc(artifactJson?, wasmInit?)` returns an engine object:
+
+| Method | Input | Output |
+| --- | --- | --- |
+| `parseShape(entry, input)` | grammar entry + source text | raw capture tree |
+| `parse(entry, input)` | grammar entry + source text | inflated format model |
+| `parseAsciidoc(input)` | AsciiDoc text | `AdocModel` |
+| `parseMarkdown(input)` | Markdown text | `MdModel` |
+| `parseToCore(input)` | AsciiDoc text | `CoreModel` |
+| `parseMarkdownToCore(input)` | Markdown text | `CoreModel` |
+| `toAdoc(input)` | AsciiDoc text | AsciiDoc text |
+| `markdownToCore(model)` | `MdModel` or JSON text | `CoreModel` |
+| `markdownFromCore(core)` | `CoreModel` or JSON text | `MdModel` |
+| `serializeMarkdown(model)` | `MdModel` or JSON text | Markdown text |
+| `serializeCoreToAdoc(core)` | `CoreModel` or JSON text | AsciiDoc text |
+| `serializeCoreToAsciidoc(core)` | `CoreModel` or JSON text | AsciiDoc text (artifact-free) |
+| `serializeCoreToMarkdown(core)` | `CoreModel` or JSON text | Markdown text |
+| `convertAsciidocToMarkdown(input)` | AsciiDoc text | Markdown text |
+| `convertMarkdownToAsciidoc(input)` | Markdown text | AsciiDoc text |
+| `convert(input, from, to)` | text + `'asciidoc' \| 'markdown'` | converted text |
+
+Model types live in `ceradoc`'s generated declarations (`AdocModel`,
+`CoreModel`, and `MdModel`); every model-returning method returns the parsed
+TypeScript objects, while serialize/convert methods return strings.
+
+## Examples
+
+- `examples/parse-node.mjs` — parse a small document through the raw wasm API.
+- `examples/parity-node.mjs` — full cross-runtime parity against the sealed
+  AsciiDoc vector corpus (raw trees, inflated models, and AsciiDoc/Markdown
+  conversion).
+- `examples/convert-node.mjs` — use the typed wrapper to parse, transform, and
+  convert documents.
+
+## Development
+
+```bash
+npm install
+npm run build      # wasm-pack (wasm32-unknown-unknown) + tsc
+npm run parity     # full-vector parity against the sealed fixtures
+```
+
+The generated wasm bindings are in `pkg/`, the TypeScript output in `dist/`.
+The CI workflow runs the same build and parity suite.
