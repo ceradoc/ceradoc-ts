@@ -42,5 +42,3 @@ jobs:
         run: node scripts/check-package.mjs
       - name: Publish with provenance
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # bootstrap first publish; OIDC takes over once configured
