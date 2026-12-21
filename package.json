@@ -1,6 +1,6 @@
 {
   "name": "ceradoc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ceradoc TypeScript/WASM binding: sealed-PARG AsciiDoc/Markdown engine and CoreModel transforms",
   "keywords": ["ceradoc", "asciidoc", "markdown", "document", "conversion", "wasm"],
   "type": "module",
