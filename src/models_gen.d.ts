@@ -48,6 +48,41 @@ export interface CoreAnnotationBlock {
   annotation_label?: string | null;
 }
 
+export interface CoreAnnotationParam {
+  type: "AnnotationParam";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: ElementAttribute[] | null;
+  metadata_entries: MetadataEntry[] | null;
+  key?: string | null;
+  value?: string | null;
+}
+
+export interface CoreAnnotationSpan {
+  type: "AnnotationSpan";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: ElementAttribute[] | null;
+  metadata_entries: MetadataEntry[] | null;
+  section_name?: string | null;
+  target?: string | null;
+  kind?: string | null;
+  marker_id?: number | null;
+  params: AnnotationParam[] | null;
+  headword?: string | null;
+  value?: string | null;
+  contributor?: string | null;
+  role?: string | null;
+  dynasty?: string | null;
+  era?: string | null;
+  era_code?: string | null;
+  era_year?: number | null;
+  iso?: number | null;
+  nature?: string | null;
+}
+
 export interface CoreBibliography {
   type: "Bibliography";
   id?: string | null;
@@ -156,6 +191,7 @@ export interface CoreCrossReferenceElement {
   stem_type?: string | null;
   constraint?: string | null;
   edges: unknown[] | null;
+  reference_args: ReferenceArg[] | null;
 }
 
 export interface CoreDefinitionItem {
@@ -193,6 +229,7 @@ export interface CoreDocumentElement {
   content?: string | null;
   children: CoreModel[] | null;
   attributes?: Metadata | null;
+  annotations: AnnotationSpan[] | null;
 }
 
 export interface CoreElementAttribute {
@@ -216,6 +253,27 @@ export interface CoreEmbed {
   raw_options?: string | null;
   line_break?: string | null;
   edges: unknown[] | null;
+}
+
+export interface CoreEmbeddedContent {
+  type: "EmbeddedContent";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: ElementAttribute[] | null;
+  metadata_entries: MetadataEntry[] | null;
+  children: CoreModel[] | null;
+  block_semantic_type?: string | null;
+  delimiter_type?: string | null;
+  content?: string | null;
+  lines: string[] | null;
+  language?: string | null;
+  callouts: Callout[] | null;
+  source?: string | null;
+  fragment?: string | null;
+  format?: string | null;
+  options?: IncludeOptions | null;
+  raw_options?: string | null;
 }
 
 export interface CoreExampleBlock {
@@ -722,6 +780,17 @@ export interface CoreRawInlineElement {
   constraint?: string | null;
 }
 
+export interface CoreReferenceArg {
+  type: "ReferenceArg";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: ElementAttribute[] | null;
+  metadata_entries: MetadataEntry[] | null;
+  name?: string | null;
+  value?: string | null;
+}
+
 export interface CoreReviewerBlock {
   type: "ReviewerBlock";
   id?: string | null;
@@ -1057,6 +1126,8 @@ export type CoreModel =
   | CoreAbbreviation
   | CoreAbstractBlock
   | CoreAnnotationBlock
+  | CoreAnnotationParam
+  | CoreAnnotationSpan
   | CoreBibliography
   | CoreBibliographyEntry
   | CoreBlock
@@ -1070,6 +1141,7 @@ export type CoreModel =
   | CoreDocumentElement
   | CoreElementAttribute
   | CoreEmbed
+  | CoreEmbeddedContent
   | CoreExampleBlock
   | CoreFootnote
   | CoreFootnoteElement
@@ -1104,6 +1176,7 @@ export type CoreModel =
   | CorePreambleElement
   | CoreQuoteBlock
   | CoreRawInlineElement
+  | CoreReferenceArg
   | CoreReviewerBlock
   | CoreSectionElement
   | CoreSidebarBlock
@@ -2172,6 +2245,16 @@ export interface MdExtension {
   body?: string | null;
 }
 
+export interface MdExtensionBlock {
+  model: "ExtensionBlock";
+  id?: string | null;
+  attribute_list?: string | null;
+  classes: string[] | null;
+  attributes: NamedValue[] | null;
+  name?: string | null;
+  content?: string | null;
+}
+
 export interface MdFootnote {
   model: "Footnote";
   id?: string | null;
@@ -2433,6 +2516,7 @@ export type MdModel =
   | MdEmphasis
   | MdExampleBlock
   | MdExtension
+  | MdExtensionBlock
   | MdFootnote
   | MdFootnoteReference
   | MdHardLineBreak
