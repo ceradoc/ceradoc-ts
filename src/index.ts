@@ -21,6 +21,8 @@ import init, {
   convertAsciidocToMarkdown as wasmConvertAsciidocToMarkdown,
   convertMarkdownToAsciidoc as wasmConvertMarkdownToAsciidoc,
   toAdoc as wasmToAdoc,
+  needsProvides as wasmNeedsProvides,
+  nodeNeedsProvides as wasmNodeNeedsProvides,
 } from '../pkg/ceradoc.js';
 import type { InitInput } from '../pkg/ceradoc.js';
 import type { AdocModel, CoreModel, MdModel } from './models_gen.d';
@@ -44,6 +46,41 @@ export type Format = 'asciidoc' | 'markdown';
 
 /** A model object or its JSON text, accepted by every serialize/transform call. */
 export type ModelInput<T> = T | string;
+
+/** A bibliography citation need: target anchor id and optional clause locator. */
+export interface BibNeed {
+  id: string;
+  clause?: string | null;
+}
+
+/** What a node references. */
+export interface Needs {
+  anchors?: string[] | null;
+  bib?: BibNeed[] | null;
+}
+
+/** A clause a node provides: canonical id and document-local ordered key. */
+export interface ProvidesClause {
+  id: string;
+  clause: string;
+}
+
+/** What a node anchors. */
+export interface Provides {
+  clause?: ProvidesClause[] | null;
+}
+
+/** One node's entry in the needs/provides view. */
+export interface NeedsProvidesEntry {
+  id?: string;
+  needs: Needs;
+  provides: Provides;
+}
+
+/** Document-level needs/provides view, keyed by node id. */
+export interface NeedsProvides {
+  nodes: NeedsProvidesEntry[];
+}
 
 export interface CeradocEngine {
   /** The raw capture tree (the Ruby GrammarBackend.parse surface). */
@@ -78,6 +115,10 @@ export interface CeradocEngine {
   convertMarkdownToAsciidoc(input: string): string;
   /** Convert between AsciiDoc and Markdown text. */
   convert(input: string, from: Format, to: Format): string;
+  /** Needs/provides view over a CoreModel hub. */
+  needsProvides(core: ModelInput<CoreModel>): NeedsProvides;
+  /** Needs/provides view over a single CoreModel node subtree. */
+  nodeNeedsProvides(node: ModelInput<CoreModel>): NeedsProvidesEntry;
 }
 
 function asJson<T>(value: ModelInput<T>): string {
@@ -177,6 +218,12 @@ export async function initCeradoc(
     },
     convertMarkdownToAsciidoc(input: string): string {
       return wasmConvertMarkdownToAsciidoc(input);
+    },
+    needsProvides(core: ModelInput<CoreModel>): NeedsProvides {
+      return parseModel<NeedsProvides>(wasmNeedsProvides(asJson(core)));
+    },
+    nodeNeedsProvides(node: ModelInput<CoreModel>): NeedsProvidesEntry {
+      return parseModel<NeedsProvidesEntry>(wasmNodeNeedsProvides(asJson(node)));
     },
     convert(input: string, from: Format, to: Format): string {
       if (from === 'asciidoc' && to === 'markdown') {

@@ -129,3 +129,17 @@
         let core = ceradoc_core::md_to_core(&format_model)?;
         ceradoc_core::adoc_serialize::adoc_to_adoc(&core)
     }
+
+    /// Needs/provides view over CoreModel hub JSON text.
+    #[wasm_bindgen(js_name = needsProvides)]
+    pub fn needs_provides(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        to_json(&ceradoc_core::needs_provides(&core))
+    }
+
+    /// Needs/provides view over a single CoreModel node JSON subtree.
+    #[wasm_bindgen(js_name = nodeNeedsProvides)]
+    pub fn node_needs_provides(node_json: &str) -> Result<String, String> {
+        let node = parse_json(node_json, "node")?;
+        to_json(&ceradoc_core::node_needs_provides(&node))
+    }

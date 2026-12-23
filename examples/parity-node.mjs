@@ -114,7 +114,7 @@ const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));
 const roundtripExpected = await readJson(join(fixturesDir2, 'adoc_roundtrip_expected.json'));
 const toMdExpected = await readJson(join(fixturesDir2, 'adoc_to_markdown_expected.json'));
 const hubFiles = (await collectJson(hubRoot)).sort();
-assert.equal(hubFiles.length, 109, `expected 109 hub vectors, found ${hubFiles.length}`);
+assert.equal(hubFiles.length, 113, `expected 113 hub vectors, found ${hubFiles.length}`);
 
 const pipelineFailures = [];
 for (const hubPath of hubFiles) {
@@ -153,7 +153,7 @@ const mdRoot = join(crateRoot, 'roundtrip', 'vectors', 'markdown');
 const mdFormatRoot = join(mdRoot, 'format-model');
 const mdHubRoot = join(mdRoot, 'hub');
 const mdFiles = (await collectJson(mdFormatRoot)).sort();
-assert.equal(mdFiles.length, 239, `expected 239 markdown vectors, found ${mdFiles.length}`);
+assert.equal(mdFiles.length, 249, `expected 249 markdown vectors, found ${mdFiles.length}`);
 const mdSerialized = await readJson(join(fixturesDir2, 'markdown_serialized.json'));
 const mdFromCoreExpected = await readJson(join(fixturesDir2, 'markdown_from_core.json'));
 
@@ -211,3 +211,22 @@ assert.equal(
 console.log(
   `WASM Markdown -> AsciiDoc parity OK: ${Object.keys(mdToAdocExpected).length}/${Object.keys(mdToAdocExpected).length} vectors`
 );
+
+const npCore = JSON.parse(
+  wasm.parseToCore(
+    artifact,
+    '== title\n\nusing an anchor like <<external-anchor>>, external <<bib,clause=123>>\n'
+  )
+);
+const npView = JSON.parse(wasm.needsProvides(JSON.stringify(npCore)));
+const npSection = npView.nodes.find((n) => n.id === '_title');
+assert.deepStrictEqual(npSection.needs, {
+  anchors: ['external-anchor'],
+  bib: [{ id: 'bib', clause: '123' }],
+});
+assert.deepStrictEqual(npSection.provides, {
+  clause: [{ id: 'title', clause: '_title' }],
+});
+const npNode = JSON.parse(wasm.nodeNeedsProvides(JSON.stringify(npCore.children[0])));
+assert.deepStrictEqual(npNode.needs, npSection.needs);
+console.log('WASM needs/provides OK');
