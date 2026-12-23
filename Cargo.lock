@@ -92,15 +92,6 @@ dependencies = [
 [[package]]
 name = "ceradoc"
 version = "0.1.1"
-dependencies = [
- "ceradoc 0.1.1 (git+https://github.com/ceradoc/ceradoc-rs?rev=e1f19d3d9ebe1f6e73c487f170bf27874f0861c8)",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "ceradoc"
-version = "0.1.1"
 source = "git+https://github.com/ceradoc/ceradoc-rs?rev=e1f19d3d9ebe1f6e73c487f170bf27874f0861c8#e1f19d3d9ebe1f6e73c487f170bf27874f0861c8"
 dependencies = [
  "leptris",
@@ -111,6 +102,15 @@ dependencies = [
  "serde_json",
  "sha2 0.11.0",
  "yeptris",
+]
+
+[[package]]
+name = "ceradoc"
+version = "0.1.2"
+dependencies = [
+ "ceradoc 0.1.1",
+ "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]
