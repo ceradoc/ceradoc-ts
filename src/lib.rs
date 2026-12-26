@@ -143,3 +143,27 @@
         let node = parse_json(node_json, "node")?;
         to_json(&ceradoc_core::node_needs_provides(&node))
     }
+
+    /// Parse the sealed vector corpus manifest (`manifest.yml`) and return
+    /// its JSON projection: schema, `native_lane_formats`, the generated
+    /// coverage statement, and the vector entries (#670).
+    #[wasm_bindgen(js_name = conformanceManifest)]
+    pub fn conformance_manifest(manifest_yml: &str) -> Result<String, String> {
+        ceradoc_core::conformance::manifest_json(manifest_yml)
+    }
+
+    /// Compare a runtime's materialized model with the sealed model; returns
+    /// the JSON diff report (`{"equal":true}` or the first diverging node
+    /// path) (#670).
+    #[wasm_bindgen(js_name = conformanceCompare)]
+    pub fn conformance_compare(expected_json: &str, actual_json: &str) -> Result<String, String> {
+        ceradoc_core::conformance::compare_json(expected_json, actual_json)
+    }
+
+    /// Canonical form of a model JSON text: sorted-key compact JSON, the
+    /// shared canonical output every runtime compares against the sealed
+    /// vectors (#670).
+    #[wasm_bindgen(js_name = conformanceCanonical)]
+    pub fn conformance_canonical(json_text: &str) -> Result<String, String> {
+        ceradoc_core::conformance::canonical_json(json_text)
+    }

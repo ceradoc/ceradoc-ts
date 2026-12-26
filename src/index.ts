@@ -23,6 +23,9 @@ import init, {
   toAdoc as wasmToAdoc,
   needsProvides as wasmNeedsProvides,
   nodeNeedsProvides as wasmNodeNeedsProvides,
+  conformanceManifest as wasmConformanceManifest,
+  conformanceCompare as wasmConformanceCompare,
+  conformanceCanonical as wasmConformanceCanonical,
 } from '../pkg/ceradoc.js';
 import type { InitInput } from '../pkg/ceradoc.js';
 import type { AdocModel, CoreModel, MdModel } from './models_gen.d';
@@ -46,6 +49,40 @@ export type Format = 'asciidoc' | 'markdown';
 
 /** A model object or its JSON text, accepted by every serialize/transform call. */
 export type ModelInput<T> = T | string;
+
+/** One vector entry listed in the sealed vector corpus manifest. */
+export interface ConformanceEntry {
+  id: string;
+  layer: 'hub' | 'format-model';
+  format: string;
+  input: string;
+  sealed: { json: string; yaml: string };
+  sha256: { input: string; json: string; yaml: string };
+}
+
+/** One format's coverage, generated from the manifest's `native_lane_formats`. */
+export interface ConformanceFormat {
+  format: string;
+  covered: boolean;
+  vectors: number;
+}
+
+/** The parsed sealed vector corpus manifest with its generated coverage statement. */
+export interface ConformanceManifest {
+  schema: number;
+  native_lane_formats: string[];
+  formats: ConformanceFormat[];
+  coverage: string[];
+  entries: ConformanceEntry[];
+}
+
+/** The first diverging node between the sealed model and a runtime's model. */
+export interface ConformanceDiff {
+  equal: boolean;
+  path?: string;
+  runtime?: string;
+  sealed?: string;
+}
 
 /** A bibliography citation need: target anchor id and optional clause locator. */
 export interface BibNeed {
@@ -242,4 +279,25 @@ export async function initCeradoc(
     },
   };
   return engine;
+}
+
+/** Parse the sealed vector corpus manifest (`manifest.yml`) and return it
+ * with the coverage statement generated from `native_lane_formats` (#670).
+ * Call after `initCeradoc()`. */
+export function conformanceManifest(manifestYml: string): ConformanceManifest {
+  return parseModel<ConformanceManifest>(wasmConformanceManifest(manifestYml));
+}
+
+/** Compare a runtime's materialized model with the sealed model; reports
+ * the first diverging node path (`equal: true` when they agree) (#670).
+ * Call after `initCeradoc()`. */
+export function conformanceCompare(expectedJson: string, actualJson: string): ConformanceDiff {
+  return parseModel<ConformanceDiff>(wasmConformanceCompare(expectedJson, actualJson));
+}
+
+/** Canonical form of a model JSON text: sorted-key compact JSON, the shared
+ * canonical output compared against the sealed vectors (#670).
+ * Call after `initCeradoc()`. */
+export function conformanceCanonical(jsonText: string): string {
+  return wasmConformanceCanonical(jsonText);
 }

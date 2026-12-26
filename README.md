@@ -80,12 +80,42 @@ Model types live in `ceradoc`'s generated declarations (`AdocModel`,
 `CoreModel`, and `MdModel`); every model-returning method returns the parsed
 TypeScript objects, while serialize/convert methods return strings.
 
+Module-level conformance helpers (shared with the Rust and Python runners,
+#670; call them after `initCeradoc()`):
+
+| Function | Input | Output |
+| --- | --- | --- |
+| `conformanceManifest(manifestYml)` | corpus `manifest.yml` text | `ConformanceManifest` + generated coverage |
+| `conformanceCompare(expectedJson, actualJson)` | sealed + runtime model JSON | `ConformanceDiff` (first diverging node path) |
+| `conformanceCanonical(jsonText)` | model JSON | sorted-key canonical JSON |
+
+## Cross-runtime conformance
+
+`examples/conformance-node.mjs` replays the sealed parity vector corpus from
+`ceradoc-ruby` through the WASM package under Node at both model layers (`hub`
+and `format-model`) and reports formats without a native lane as "not
+covered", never as a pass:
+
+```bash
+npm run build
+node examples/conformance-node.mjs --ref main --report conformance-report.json
+node examples/conformance-node.mjs --vectors /path/to/ceradoc-ruby/roundtrip/vectors
+```
+
+`--ref <commit|tag|branch>` fetches `roundtrip/vectors/` from `ceradoc-ruby`
+at that ref so every runtime tests the identical corpus. The coverage
+statement is generated from the manifest's `native_lane_formats`. A failure
+names the vector id and the diverging node path, and the JSON report is the
+nightly drift artifact (`conformance-nightly.yml`).
+
 ## Examples
 
 - `examples/parse-node.mjs` — parse a small document through the raw wasm API.
 - `examples/parity-node.mjs` — full cross-runtime parity against the sealed
   AsciiDoc vector corpus (raw trees, inflated models, and AsciiDoc/Markdown
   conversion).
+- `examples/conformance-node.mjs` — replay the sealed parity vector corpus
+  cross-runtime.
 - `examples/convert-node.mjs` — use the typed wrapper to parse, transform, and
   convert documents.
 
@@ -95,6 +125,7 @@ TypeScript objects, while serialize/convert methods return strings.
 npm install
 npm run build      # wasm-pack (wasm32-unknown-unknown) + tsc
 npm run parity     # full-vector parity against the sealed fixtures
+npm run conformance -- --ref main
 ```
 
 The generated wasm bindings are in `pkg/`, the TypeScript output in `dist/`.
