@@ -14,6 +14,21 @@ import init, {
   parseMarkdownToCore as wasmParseMarkdownToCore,
   parseShape as wasmParseShape,
   parseToCore as wasmParseToCore,
+  parseSelagraph as wasmParseSelagraph,
+  parseSelagraphToCore as wasmParseSelagraphToCore,
+  serializeCoreToSelagraph as wasmSerializeCoreToSelagraph,
+  convertSelagraphToMarkdown as wasmConvertSelagraphToMarkdown,
+  convertSelagraphToAsciidoc as wasmConvertSelagraphToAsciidoc,
+  parseLatex as wasmParseLatex,
+  parseLatexToCore as wasmParseLatexToCore,
+  serializeCoreToLatex as wasmSerializeCoreToLatex,
+  convertLatexToMarkdown as wasmConvertLatexToMarkdown,
+  convertLatexToAsciidoc as wasmConvertLatexToAsciidoc,
+  parseRst as wasmParseRst,
+  parseRstToCore as wasmParseRstToCore,
+  serializeCoreToRst as wasmSerializeCoreToRst,
+  convertRstToMarkdown as wasmConvertRstToMarkdown,
+  convertRstToAsciidoc as wasmConvertRstToAsciidoc,
   serializeCoreToAdoc as wasmSerializeCoreToAdoc,
   serializeCoreToAsciidoc as wasmSerializeCoreToAsciidoc,
   serializeCoreToMarkdown as wasmSerializeCoreToMarkdown,
@@ -42,10 +57,19 @@ export type RawTree = unknown;
  * The inflated model tree: wire JSON matching one of the shared model
  * schema layers (AsciiDoc/CoreModel/Markdown format models).
  */
-export type InflatedTree = AdocModel | CoreModel | MdModel;
+export type InflatedTree = AdocModel | CoreModel | MdModel | LaneModel;
+
+/**
+ * A format-model document from a lane this build's generated typings do not
+ * yet cover (Selagraph, LaTeX, reStructuredText). The wire shape is the
+ * model schema's, keyed by the same `type` discriminator; only the discriminator
+ * is asserted here rather than inventing typings the generator has not
+ * produced.
+ */
+export type LaneModel = { type: string } & Record<string, unknown>;
 
 /** Formats this build converts between. */
-export type Format = 'asciidoc' | 'markdown';
+export type Format = 'asciidoc' | 'markdown' | 'selagraph' | 'latex' | 'rst';
 
 /** A model object or its JSON text, accepted by every serialize/transform call. */
 export type ModelInput<T> = T | string;
@@ -152,6 +176,36 @@ export interface CeradocEngine {
   convertMarkdownToAsciidoc(input: string): string;
   /** Convert between AsciiDoc and Markdown text. */
   convert(input: string, from: Format, to: Format): string;
+  /** Parse Selagraph input into the Selagraph format model. */
+  parseSelagraph(input: string): LaneModel;
+  /** Parse Selagraph input into the CoreModel hub. */
+  parseSelagraphToCore(input: string): CoreModel;
+  /** Serialize a CoreModel hub to Selagraph text. */
+  serializeCoreToSelagraph(core: ModelInput<CoreModel>): string;
+  /** Selagraph -> Markdown bytes-in/bytes-out conversion. */
+  convertSelagraphToMarkdown(input: string): string;
+  /** Selagraph -> AsciiDoc bytes-in/bytes-out conversion. */
+  convertSelagraphToAsciidoc(input: string): string;
+  /** Parse LaTeX input into the LaTeX format model. */
+  parseLatex(input: string): LaneModel;
+  /** Parse LaTeX input into the CoreModel hub. */
+  parseLatexToCore(input: string): CoreModel;
+  /** Serialize a CoreModel hub to LaTeX text. */
+  serializeCoreToLatex(core: ModelInput<CoreModel>): string;
+  /** LaTeX -> Markdown bytes-in/bytes-out conversion. */
+  convertLatexToMarkdown(input: string): string;
+  /** LaTeX -> AsciiDoc bytes-in/bytes-out conversion. */
+  convertLatexToAsciidoc(input: string): string;
+  /** Parse reStructuredText input into the RST format model. */
+  parseRst(input: string): LaneModel;
+  /** Parse reStructuredText input into the CoreModel hub. */
+  parseRstToCore(input: string): CoreModel;
+  /** Serialize a CoreModel hub to reStructuredText text. */
+  serializeCoreToRst(core: ModelInput<CoreModel>): string;
+  /** reStructuredText -> Markdown bytes-in/bytes-out conversion. */
+  convertRstToMarkdown(input: string): string;
+  /** reStructuredText -> AsciiDoc bytes-in/bytes-out conversion. */
+  convertRstToAsciidoc(input: string): string;
   /** Needs/provides view over a CoreModel hub. */
   needsProvides(core: ModelInput<CoreModel>): NeedsProvides;
   /** Needs/provides view over a single CoreModel node subtree. */
@@ -256,6 +310,51 @@ export async function initCeradoc(
     convertMarkdownToAsciidoc(input: string): string {
       return wasmConvertMarkdownToAsciidoc(input);
     },
+    parseSelagraph(input: string): LaneModel {
+      return parseModel<LaneModel>(wasmParseSelagraph(input));
+    },
+    parseSelagraphToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseSelagraphToCore(input));
+    },
+    serializeCoreToSelagraph(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToSelagraph(asJson(core));
+    },
+    convertSelagraphToMarkdown(input: string): string {
+      return wasmConvertSelagraphToMarkdown(input);
+    },
+    convertSelagraphToAsciidoc(input: string): string {
+      return wasmConvertSelagraphToAsciidoc(input);
+    },
+    parseLatex(input: string): LaneModel {
+      return parseModel<LaneModel>(wasmParseLatex(input));
+    },
+    parseLatexToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseLatexToCore(input));
+    },
+    serializeCoreToLatex(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToLatex(asJson(core));
+    },
+    convertLatexToMarkdown(input: string): string {
+      return wasmConvertLatexToMarkdown(input);
+    },
+    convertLatexToAsciidoc(input: string): string {
+      return wasmConvertLatexToAsciidoc(input);
+    },
+    parseRst(input: string): LaneModel {
+      return parseModel<LaneModel>(wasmParseRst(input));
+    },
+    parseRstToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseRstToCore(input));
+    },
+    serializeCoreToRst(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToRst(asJson(core));
+    },
+    convertRstToMarkdown(input: string): string {
+      return wasmConvertRstToMarkdown(input);
+    },
+    convertRstToAsciidoc(input: string): string {
+      return wasmConvertRstToAsciidoc(input);
+    },
     needsProvides(core: ModelInput<CoreModel>): NeedsProvides {
       return parseModel<NeedsProvides>(wasmNeedsProvides(asJson(core)));
     },
@@ -274,6 +373,24 @@ export async function initCeradoc(
       }
       if (from === 'markdown' && to === 'markdown') {
         return engine.serializeMarkdown(engine.parseMarkdown(input));
+      }
+      if (from === 'selagraph' && to === 'markdown') {
+        return engine.convertSelagraphToMarkdown(input);
+      }
+      if (from === 'selagraph' && to === 'asciidoc') {
+        return engine.convertSelagraphToAsciidoc(input);
+      }
+      if (from === 'latex' && to === 'markdown') {
+        return engine.convertLatexToMarkdown(input);
+      }
+      if (from === 'latex' && to === 'asciidoc') {
+        return engine.convertLatexToAsciidoc(input);
+      }
+      if (from === 'rst' && to === 'markdown') {
+        return engine.convertRstToMarkdown(input);
+      }
+      if (from === 'rst' && to === 'asciidoc') {
+        return engine.convertRstToAsciidoc(input);
       }
       throw new Error(`unsupported conversion: ${from} -> ${to}`);
     },
