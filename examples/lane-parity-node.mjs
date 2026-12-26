@@ -60,7 +60,9 @@ function hubVectors(lane) {
   const cases = collect(root, '.json', []).sort();
   if (cases.length === 0) throw new Error(`no sealed hub vectors under ${root}`);
   return cases.map((sealed) => {
-    const caseId = relative(root, sealed).replace(/\.json$/, '');
+    // The fixture keys are POSIX-shaped, so normalize: on Windows the
+    // relative path carries backslashes.
+    const caseId = relative(root, sealed).replace(/\.json$/, '').replace(/\\/g, '/');
     const source = sealed.replace(/\.json$/, '.input');
     return {
       caseId,
