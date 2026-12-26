@@ -170,6 +170,24 @@ function parseModel(engine, entry, input) {
   if (layer === 'format-model' && format === 'markdown') {
     return JSON.stringify(engine.parseMarkdown(input));
   }
+  if (layer === 'hub' && format === 'selagraph') {
+    return JSON.stringify(engine.parseSelagraphToCore(input));
+  }
+  if (layer === 'format-model' && format === 'selagraph') {
+    return JSON.stringify(engine.parseSelagraph(input));
+  }
+  if (layer === 'hub' && format === 'latex') {
+    return JSON.stringify(engine.parseLatexToCore(input));
+  }
+  if (layer === 'format-model' && format === 'latex') {
+    return JSON.stringify(engine.parseLatex(input));
+  }
+  if (layer === 'hub' && format === 'rst') {
+    return JSON.stringify(engine.parseRstToCore(input));
+  }
+  if (layer === 'format-model' && format === 'rst') {
+    return JSON.stringify(engine.parseRst(input));
+  }
   throw new Error(`no native lane parse for ${layer}/${format}`);
 }
 

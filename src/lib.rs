@@ -9,6 +9,14 @@
     const DEFAULT_ADOC_ARTIFACT: &str =
         include_str!("../grammar/ceradoc-adoc.artifact.json");
 
+    /// The sealed artifacts of the lanes that take no override: each lane
+    /// parses through its own grammar, so its engine is built from its own
+    /// artifact.
+    const SELAGRAPH_ARTIFACT: &str =
+        include_str!("../grammar/ceradoc-selagraph.artifact.json");
+    const LATEX_ARTIFACT: &str = include_str!("../grammar/ceradoc-latex.artifact.json");
+    const RST_ARTIFACT: &str = include_str!("../grammar/ceradoc-rst.artifact.json");
+
     /// Return the bundled sealed AsciiDoc artifact JSON text.
     #[wasm_bindgen(js_name = defaultArtifact)]
     pub fn default_artifact() -> String {
@@ -142,6 +150,123 @@
     pub fn node_needs_provides(node_json: &str) -> Result<String, String> {
         let node = parse_json(node_json, "node")?;
         to_json(&ceradoc_core::node_needs_provides(&node))
+    }
+
+    // ---- Selagraph ----
+    //
+    // Each lane parses through its own grammar, so the wrapper builds the
+    // engine from the artifact bundled for that lane.
+
+    /// Parse Selagraph input into the Selagraph format-model JSON.
+    #[wasm_bindgen(js_name = parseSelagraph)]
+    pub fn parse_selagraph(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(SELAGRAPH_ARTIFACT)?;
+        to_json(&engine.parse("document", input)?)
+    }
+
+    /// Parse Selagraph input directly to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = parseSelagraphToCore)]
+    pub fn parse_selagraph_to_core(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(SELAGRAPH_ARTIFACT)?;
+        to_json(&engine.parse_selagraph_to_core(input)?)
+    }
+
+    /// Serialize CoreModel hub JSON to Selagraph text.
+    #[wasm_bindgen(js_name = serializeCoreToSelagraph)]
+    pub fn serialize_core_to_selagraph(core_json: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(SELAGRAPH_ARTIFACT)?;
+        let core = parse_json(core_json, "core")?;
+        engine.serialize_core_to_selagraph(&core)
+    }
+
+    /// Selagraph -> Markdown bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertSelagraphToMarkdown)]
+    pub fn convert_selagraph_to_markdown(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(SELAGRAPH_ARTIFACT)?;
+        engine.convert_selagraph_to_markdown(input)
+    }
+
+    /// Selagraph -> AsciiDoc bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertSelagraphToAsciidoc)]
+    pub fn convert_selagraph_to_asciidoc(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(SELAGRAPH_ARTIFACT)?;
+        engine.convert_selagraph_to_asciidoc(input)
+    }
+
+    // ---- LaTeX ----
+
+    /// Parse LaTeX input into the LaTeX format-model JSON.
+    #[wasm_bindgen(js_name = parseLatex)]
+    pub fn parse_latex(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(LATEX_ARTIFACT)?;
+        to_json(&engine.parse("document", input)?)
+    }
+
+    /// Parse LaTeX input directly to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = parseLatexToCore)]
+    pub fn parse_latex_to_core(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(LATEX_ARTIFACT)?;
+        to_json(&engine.parse_latex_to_core(input)?)
+    }
+
+    /// Serialize CoreModel hub JSON to LaTeX text.
+    #[wasm_bindgen(js_name = serializeCoreToLatex)]
+    pub fn serialize_core_to_latex(core_json: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(LATEX_ARTIFACT)?;
+        let core = parse_json(core_json, "core")?;
+        engine.serialize_core_to_latex(&core)
+    }
+
+    /// LaTeX -> Markdown bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertLatexToMarkdown)]
+    pub fn convert_latex_to_markdown(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(LATEX_ARTIFACT)?;
+        engine.convert_latex_to_markdown(input)
+    }
+
+    /// LaTeX -> AsciiDoc bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertLatexToAsciidoc)]
+    pub fn convert_latex_to_asciidoc(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(LATEX_ARTIFACT)?;
+        engine.convert_latex_to_asciidoc(input)
+    }
+
+    // ---- reStructuredText ----
+
+    /// Parse reStructuredText input into the RST format-model JSON.
+    #[wasm_bindgen(js_name = parseRst)]
+    pub fn parse_rst(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
+        to_json(&engine.parse_rst(input)?)
+    }
+
+    /// Parse reStructuredText input directly to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = parseRstToCore)]
+    pub fn parse_rst_to_core(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
+        to_json(&engine.parse_rst_to_core(input)?)
+    }
+
+    /// Serialize CoreModel hub JSON to reStructuredText text.
+    #[wasm_bindgen(js_name = serializeCoreToRst)]
+    pub fn serialize_core_to_rst(core_json: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
+        let core = parse_json(core_json, "core")?;
+        engine.serialize_core_to_rst(&core)
+    }
+
+    /// reStructuredText -> Markdown bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertRstToMarkdown)]
+    pub fn convert_rst_to_markdown(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
+        engine.convert_rst_to_markdown(input)
+    }
+
+    /// reStructuredText -> AsciiDoc bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertRstToAsciidoc)]
+    pub fn convert_rst_to_asciidoc(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
+        engine.convert_rst_to_asciidoc(input)
     }
 
     /// Parse the sealed vector corpus manifest (`manifest.yml`) and return

@@ -36,6 +36,8 @@ jobs:
         run: npm run build
       - name: Full-vector WASM parity
         run: node examples/parity-node.mjs
+      - name: Sealed-vector lane parity (Selagraph, LaTeX, reStructuredText)
+        run: node examples/lane-parity-node.mjs
       - name: Typed wrapper smoke
         run: node examples/convert-node.mjs
       - name: Check npm package contents

@@ -74,11 +74,38 @@ const ceradoc = await initCeradoc(undefined, wasmUrl);
 | `serializeCoreToMarkdown(core)` | `CoreModel` or JSON text | Markdown text |
 | `convertAsciidocToMarkdown(input)` | AsciiDoc text | Markdown text |
 | `convertMarkdownToAsciidoc(input)` | Markdown text | AsciiDoc text |
-| `convert(input, from, to)` | text + `'asciidoc' \| 'markdown'` | converted text |
+| `convert(input, from, to)` | text + `'asciidoc' \| 'markdown' \| 'selagraph' \| 'latex' \| 'rst'` | converted text |
+
+The three PARG-backed lanes each parse through their own grammar, so their
+methods build the engine from the artifact bundled for that lane:
+
+| Method | Input | Output |
+| --- | --- | --- |
+| `parseSelagraph(input)` | Selagraph text | `LaneModel` |
+| `parseSelagraphToCore(input)` | Selagraph text | `CoreModel` |
+| `serializeCoreToSelagraph(core)` | `CoreModel` or JSON text | Selagraph text |
+| `convertSelagraphToMarkdown(input)` | Selagraph text | Markdown text |
+| `convertSelagraphToAsciidoc(input)` | Selagraph text | AsciiDoc text |
+| `parseLatex(input)` | LaTeX text | `LaneModel` |
+| `parseLatexToCore(input)` | LaTeX text | `CoreModel` |
+| `serializeCoreToLatex(core)` | `CoreModel` or JSON text | LaTeX text |
+| `convertLatexToMarkdown(input)` | LaTeX text | Markdown text |
+| `convertLatexToAsciidoc(input)` | LaTeX text | AsciiDoc text |
+| `parseRst(input)` | reStructuredText text | `LaneModel` |
+| `parseRstToCore(input)` | reStructuredText text | `CoreModel` |
+| `serializeCoreToRst(core)` | `CoreModel` or JSON text | reStructuredText text |
+| `convertRstToMarkdown(input)` | reStructuredText text | Markdown text |
+| `convertRstToAsciidoc(input)` | reStructuredText text | AsciiDoc text |
+
+The HTML conversions are not exposed: the engine compiles them out on
+`wasm32`, so this build cannot reach them (the Python package can).
 
 Model types live in `ceradoc`'s generated declarations (`AdocModel`,
 `CoreModel`, and `MdModel`); every model-returning method returns the parsed
-TypeScript objects, while serialize/convert methods return strings.
+TypeScript objects, while serialize/convert methods return strings. The three
+new lanes return `LaneModel` — the generated declarations do not yet cover
+those layers, so only the `type` discriminator is asserted rather than
+inventing typings the generator has not produced.
 
 Module-level conformance helpers (shared with the Rust and Python runners,
 #670; call them after `initCeradoc()`):
