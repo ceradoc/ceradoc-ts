@@ -84,9 +84,18 @@ export interface ConformanceEntry {
   sha256: { input: string; json: string; yaml: string };
 }
 
-/** One format's coverage, generated from the manifest's `native_lane_formats`. */
-export interface ConformanceFormat {
+/** One format's native reach: whether the engine reaches each layer
+ * (`parse` names the format-model lane, `hub` the CoreModel lane). */
+export interface ConformanceReach {
+  parse: boolean;
+  hub: boolean;
+}
+
+/** Coverage of one (format, layer) lane, generated from the manifest's
+ * `native_reach`. A lane that is not covered is never a pass. */
+export interface ConformanceLane {
   format: string;
+  layer: 'hub' | 'format-model';
   covered: boolean;
   vectors: number;
 }
@@ -94,8 +103,11 @@ export interface ConformanceFormat {
 /** The parsed sealed vector corpus manifest with its generated coverage statement. */
 export interface ConformanceManifest {
   schema: number;
+  /** Native reach per format (`parse` = format-model, `hub` = CoreModel). */
+  native_reach: Record<string, ConformanceReach>;
+  /** The derived per-format view: formats whose every layer is native. */
   native_lane_formats: string[];
-  formats: ConformanceFormat[];
+  lanes: ConformanceLane[];
   coverage: string[];
   entries: ConformanceEntry[];
 }
@@ -399,8 +411,8 @@ export async function initCeradoc(
 }
 
 /** Parse the sealed vector corpus manifest (`manifest.yml`) and return it
- * with the coverage statement generated from `native_lane_formats` (#670).
- * Call after `initCeradoc()`. */
+ * with the coverage statement generated from `native_reach`, per (format,
+ * layer) (#670, ceradoc-ruby#689). Call after `initCeradoc()`. */
 export function conformanceManifest(manifestYml: string): ConformanceManifest {
   return parseModel<ConformanceManifest>(wasmConformanceManifest(manifestYml));
 }
