@@ -114,7 +114,7 @@ const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));
 const roundtripExpected = await readJson(join(fixturesDir2, 'adoc_roundtrip_expected.json'));
 const toMdExpected = await readJson(join(fixturesDir2, 'adoc_to_markdown_expected.json'));
 const hubFiles = (await collectJson(hubRoot)).sort();
-assert.equal(hubFiles.length, 113, `expected 113 hub vectors, found ${hubFiles.length}`);
+assert.equal(hubFiles.length, 124, `expected 124 hub vectors, found ${hubFiles.length}`);
 // Both lanes refuse a table cell holding nested block content with the
 // `MDTBL001` policy error (ceradoc-ruby#704), so the conversion fixture
 // excludes these vectors — exactly as in ceradoc-rs
