@@ -33,6 +33,8 @@ jobs:
         run: node examples/lane-parity-node.mjs
       - name: Batch conversion fixture (convertMany)
         run: node examples/batch-node.mjs
+      - name: Semantic diff fixture (diffCore)
+        run: node examples/diff-node.mjs
       - name: Typed wrapper smoke
         run: node examples/convert-node.mjs
       - name: Check npm package contents

@@ -152,6 +152,17 @@
         to_json(&ceradoc_core::node_needs_provides(&node))
     }
 
+    // ---- Diff ----
+
+    /// Semantic diff (#50, ceradoc-ruby#707): two CoreModel hub JSON texts
+    /// in, the report `{"changes": [...]}` out — the same changes at the
+    /// same paths as Ruby's `Ceradoc::Diff.compare`.
+    #[wasm_bindgen(js_name = diffCore)]
+    pub fn diff_core(a_core_json: &str, b_core_json: &str) -> Result<String, String> {
+        let report = ceradoc_core::diff_core_report(a_core_json, b_core_json)?;
+        to_json(&report)
+    }
+
     // ---- Selagraph ----
     //
     // Each lane parses through its own grammar, so the wrapper builds the

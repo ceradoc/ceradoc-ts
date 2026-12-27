@@ -39,6 +39,7 @@ import init, {
   toAdoc as wasmToAdoc,
   needsProvides as wasmNeedsProvides,
   nodeNeedsProvides as wasmNodeNeedsProvides,
+  diffCore as wasmDiffCore,
   conformanceManifest as wasmConformanceManifest,
   conformanceCompare as wasmConformanceCompare,
   conformanceCanonical as wasmConformanceCanonical,
@@ -177,6 +178,24 @@ export interface NeedsProvides {
   nodes: NeedsProvidesEntry[];
 }
 
+/** One semantic-diff change (#50): where it sits, what happened, the
+ * CoreModel class and the before/after summaries (text where the element
+ * has text). `from_path` carries the old path of a `moved` element. */
+export interface DiffChange {
+  path: string;
+  kind: 'added' | 'removed' | 'changed' | 'moved';
+  element_class: string;
+  before?: string;
+  after?: string;
+  from_path?: string;
+}
+
+/** The semantic diff report: the ordered changes; `changes` is always
+ * present, empty when the documents are semantically equal. */
+export interface DiffReport {
+  changes: DiffChange[];
+}
+
 export interface CeradocEngine {
   /** The raw capture tree (the Ruby GrammarBackend.parse surface). */
   parseShape(entry: string, input: string): RawTree;
@@ -246,6 +265,9 @@ export interface CeradocEngine {
   needsProvides(core: ModelInput<CoreModel>): NeedsProvides;
   /** Needs/provides view over a single CoreModel node subtree. */
   nodeNeedsProvides(node: ModelInput<CoreModel>): NeedsProvidesEntry;
+  /** Semantic diff of two CoreModel documents (#50): the ordered changes,
+   * the same ones at the same paths as Ruby's `Ceradoc::Diff.compare`. */
+  diffCore(a: ModelInput<CoreModel>, b: ModelInput<CoreModel>): DiffReport;
 }
 
 function asJson<T>(value: ModelInput<T>): string {
@@ -396,6 +418,9 @@ export async function initCeradoc(
     },
     nodeNeedsProvides(node: ModelInput<CoreModel>): NeedsProvidesEntry {
       return parseModel<NeedsProvidesEntry>(wasmNodeNeedsProvides(asJson(node)));
+    },
+    diffCore(a: ModelInput<CoreModel>, b: ModelInput<CoreModel>): DiffReport {
+      return parseModel<DiffReport>(wasmDiffCore(asJson(a), asJson(b)));
     },
     convert(input: string, from: Format, to: Format): string {
       if (from === 'asciidoc' && to === 'markdown') {
