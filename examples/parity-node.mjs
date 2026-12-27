@@ -115,6 +115,15 @@ const roundtripExpected = await readJson(join(fixturesDir2, 'adoc_roundtrip_expe
 const toMdExpected = await readJson(join(fixturesDir2, 'adoc_to_markdown_expected.json'));
 const hubFiles = (await collectJson(hubRoot)).sort();
 assert.equal(hubFiles.length, 113, `expected 113 hub vectors, found ${hubFiles.length}`);
+// Both lanes refuse a table cell holding nested block content with the
+// `MDTBL001` policy error (ceradoc-ruby#704), so the conversion fixture
+// excludes these vectors — exactly as in ceradoc-rs
+// (`tests/adoc_to_markdown_parity.rs`, ceradoc-rs#49).
+const nestedCellRefused = new Set([
+  'roundtrip/corpus/iso/rice2023/body/body-fr.adoc',
+  'roundtrip/corpus/iso/rice2023/sections-en/04-specifications.adoc',
+  'roundtrip/corpus/iso/rice2023/sections-fr/04-specifications.adoc',
+]);
 
 const pipelineFailures = [];
 for (const hubPath of hubFiles) {
@@ -134,10 +143,18 @@ for (const hubPath of hubFiles) {
     const coreFreeOut = wasm.serializeCoreToAsciidoc(JSON.stringify(expectedHub));
     assert.equal(coreFreeOut, roundtripExpected[rel]);
 
-    const mdOut = wasm.convertAsciidocToMarkdown(artifact, input);
-    assert.equal(mdOut, toMdExpected[rel]);
+    if (nestedCellRefused.has(rel)) {
+      // The wasm surface throws the policy error as a plain string.
+      assert.throws(
+        () => wasm.convertAsciidocToMarkdown(artifact, input),
+        (err) => String(err?.message ?? err).includes('MDTBL001')
+      );
+    } else {
+      const mdOut = wasm.convertAsciidocToMarkdown(artifact, input);
+      assert.equal(mdOut, toMdExpected[rel]);
+    }
   } catch (err) {
-    pipelineFailures.push(`${rel}: ${err.message.slice(0, 300)}`);
+    pipelineFailures.push(`${rel}: ${String(err?.message ?? err).slice(0, 300)}`);
   }
 }
 assert.equal(
