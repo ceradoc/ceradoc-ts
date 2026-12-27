@@ -35,6 +35,7 @@ import init, {
   serializeMarkdown as wasmSerializeMarkdown,
   convertAsciidocToMarkdown as wasmConvertAsciidocToMarkdown,
   convertMarkdownToAsciidoc as wasmConvertMarkdownToAsciidoc,
+  convertMany as wasmConvertMany,
   toAdoc as wasmToAdoc,
   needsProvides as wasmNeedsProvides,
   nodeNeedsProvides as wasmNodeNeedsProvides,
@@ -70,6 +71,27 @@ export type LaneModel = { type: string } & Record<string, unknown>;
 
 /** Formats this build converts between. */
 export type Format = 'asciidoc' | 'markdown' | 'selagraph' | 'latex' | 'rst';
+
+/** One batch conversion request: a document, its source format and its
+ * target format. Every pair of the five formats converts. */
+export interface ConvertRequest {
+  input: string;
+  from: Format;
+  to: Format;
+}
+
+/** A per-item batch failure: a machine-readable code (`unsupported_conversion`
+ * for an unknown format, `conversion_failed` for a failed conversion) and a
+ * message. */
+export interface ConvertError {
+  code: string;
+  message: string;
+}
+
+/** One batch conversion result: `ok` plus the output, or the error. */
+export type ConvertResult =
+  | { ok: true; output: string }
+  | { ok: false; error: ConvertError };
 
 /** A model object or its JSON text, accepted by every serialize/transform call. */
 export type ModelInput<T> = T | string;
@@ -188,6 +210,8 @@ export interface CeradocEngine {
   convertMarkdownToAsciidoc(input: string): string;
   /** Convert between AsciiDoc and Markdown text. */
   convert(input: string, from: Format, to: Format): string;
+  /** Batch conversion: one result per request, in request order (#47). */
+  convertMany(requests: ConvertRequest[]): ConvertResult[];
   /** Parse Selagraph input into the Selagraph format model. */
   parseSelagraph(input: string): LaneModel;
   /** Parse Selagraph input into the CoreModel hub. */
@@ -405,6 +429,9 @@ export async function initCeradoc(
         return engine.convertRstToAsciidoc(input);
       }
       throw new Error(`unsupported conversion: ${from} -> ${to}`);
+    },
+    convertMany(requests: ConvertRequest[]): ConvertResult[] {
+      return parseModel<ConvertResult[]>(wasmConvertMany(artifact, JSON.stringify(requests)));
     },
   };
   return engine;

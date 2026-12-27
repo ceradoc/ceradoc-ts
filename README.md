@@ -75,6 +75,7 @@ const ceradoc = await initCeradoc(undefined, wasmUrl);
 | `convertAsciidocToMarkdown(input)` | AsciiDoc text | Markdown text |
 | `convertMarkdownToAsciidoc(input)` | Markdown text | AsciiDoc text |
 | `convert(input, from, to)` | text + `'asciidoc' \| 'markdown' \| 'selagraph' \| 'latex' \| 'rst'` | converted text |
+| `convertMany(requests)` | list of `{input, from, to}` | list of `{ok: true, output}` or `{ok: false, error: {code, message}}` |
 
 The three PARG-backed lanes each parse through their own grammar, so their
 methods build the engine from the artifact bundled for that lane:
@@ -99,6 +100,18 @@ methods build the engine from the artifact bundled for that lane:
 
 The HTML conversions are not exposed: the engine compiles them out on
 `wasm32`, so this build cannot reach them (the Python package can).
+
+Batch conversion (#47, ceradoc-ruby#674): `convertMany(requests)` converts a
+list of `{input, from, to}` documents in one call and returns one
+`ConvertResult` per request, in request order. `from` and `to` name the five
+format lanes (`asciidoc`, `markdown`, `selagraph`, `latex`, `rst`, matched
+case-insensitively with the Ruby format catalog's aliases `adoc`,
+`md`/`mdown`/`mkd`, `sel`, `tex`, `restructuredtext`); every pair of the five
+is routed through the CoreModel hub. A request naming an unknown format is an
+`unsupported_conversion` item error and a document the target lane cannot
+model is a `conversion_failed` item error: a failing item is plain data
+(`{ok: false, error: {code, message}}`), never an exception. `html` stays a
+single-document lane and is not a batch format.
 
 Model types live in `ceradoc`'s generated declarations (`AdocModel`,
 `CoreModel`, and `MdModel`); every model-returning method returns the parsed
@@ -148,6 +161,8 @@ is the nightly drift artifact (`conformance-nightly.yml`).
   cross-runtime.
 - `examples/convert-node.mjs` — use the typed wrapper to parse, transform, and
   convert documents.
+- `examples/batch-node.mjs` — replay the shared mixed-batch fixture through
+  `convertMany` (#47).
 
 ## Development
 
