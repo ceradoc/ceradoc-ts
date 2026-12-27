@@ -270,8 +270,10 @@
     }
 
     /// Parse the sealed vector corpus manifest (`manifest.yml`) and return
-    /// its JSON projection: schema, `native_lane_formats`, the generated
-    /// coverage statement, and the vector entries (#670).
+    /// its JSON projection: schema, `native_reach` (per format, a `parse`
+    /// and a `hub` flag), the derived `native_lane_formats`, the generated
+    /// per-layer coverage statement, and the vector entries (#670,
+    /// ceradoc-ruby#689).
     #[wasm_bindgen(js_name = conformanceManifest)]
     pub fn conformance_manifest(manifest_yml: &str) -> Result<String, String> {
         ceradoc_core::conformance::manifest_json(manifest_yml)

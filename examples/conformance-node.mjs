@@ -1,9 +1,8 @@
 // Cross-runtime conformance runner over the sealed parity vector corpus
 // (#670), through the TypeScript/WASM package under Node.
 //
-// Replays every vector whose format has a native lane
-// (`native_lane_formats` in the corpus manifest) through the WASM engine at
-// both model layers:
+// Replays every vector whose (format, layer) has a native lane
+// (`native_reach` in the corpus manifest) through the WASM engine:
 //
 //   model      the materialized model equals the sealed `.json`
 //              (a failure names the vector id and the diverging node path);
@@ -11,10 +10,13 @@
 //              the sealed canonical output;
 //   integrity  the input and sealed files match the manifest checksums.
 //
-// Formats without a native lane are reported as "not covered", never as a
-// pass. The coverage statement is generated from the manifest. The manifest
-// reading, node-path diff and canonicalization are shared with the Rust and
-// Python runners through the binding's conformance exports.
+// Reach is decided per layer, not per format: `parse` names the format-model
+// lane and `hub` the CoreModel lane. A lane without a native lane is reported
+// as "not covered", never as a pass — a parse-only format runs its
+// format-model vectors and has its hub vectors reported as not covered. The
+// coverage statement is generated from the manifest. The manifest reading,
+// node-path diff and canonicalization are shared with the Rust and Python
+// runners through the binding's conformance exports.
 //
 // Run after `npm run build`:
 //   node examples/conformance-node.mjs --vectors /path/to/roundtrip/vectors
@@ -35,6 +37,8 @@ import {
 
 const RUNTIME = 'ceradoc-ts';
 const here = dirname(fileURLToPath(import.meta.url));
+// The reach key that names each layer of `native_reach`.
+const REACH_KEY = { 'format-model': 'parse', hub: 'hub' };
 
 function usage() {
   return (
@@ -45,7 +49,8 @@ function usage() {
     '--ref <ref>      fetch ceradoc-ruby\'s roundtrip/vectors at <ref> (commit, tag or branch)\n' +
     '--report <path>  write the JSON report (drift artifact) to <path>\n' +
     '\n' +
-    'Formats without a native lane are reported as not covered, never as a pass.'
+    'Coverage is decided per (format, layer) from the manifest\'s native_reach;\n' +
+    'a lane without a native lane is reported as not covered, never as a pass.'
   );
 }
 
@@ -242,14 +247,16 @@ async function evaluate(engine, vectorsDir) {
   } catch (error) {
     throw new Error(`${manifestPath}: ${errorMessage(error)}`);
   }
-  const nativeFormats = new Set(manifest.native_lane_formats);
-  if (!manifest.entries.some((entry) => nativeFormats.has(entry.format))) {
+  const nativeReach = manifest.native_reach;
+  const covers = (entry) =>
+    Boolean(nativeReach[entry.format]?.[REACH_KEY[entry.layer]]);
+  if (!manifest.entries.some(covers)) {
     throw new Error(
-      `manifest lists no vectors for native_lane_formats (${manifest.native_lane_formats.join(', ')})`
+      `manifest lists no vectors for a native lane (native_reach: ${JSON.stringify(nativeReach)})`
     );
   }
 
-  const perFormat = new Map();
+  const perLane = new Map();
   const failures = [];
   let checked = 0;
   let passed = 0;
@@ -265,12 +272,14 @@ async function evaluate(engine, vectorsDir) {
     checkChecksum(messages, 'sealed json', entry.sealed.json, sealedBytes, entry.sha256.json);
     checkChecksum(messages, 'sealed yaml', entry.sealed.yaml, yamlBytes, entry.sha256.yaml);
 
-    if (nativeFormats.has(entry.format)) {
+    // Coverage is decided per (format, layer), from the manifest.
+    if (covers(entry)) {
       checked += 1;
       if (inputText !== null && sealedText !== null) {
         checkModel(engine, entry, inputText, sealedText, messages);
       }
-      const counts = perFormat.get(entry.format) ?? [0, 0];
+      const key = laneKey(entry.format, entry.layer);
+      const counts = perLane.get(key) ?? [0, 0];
       if (messages.length > 0) {
         counts[1] += 1;
         failed += 1;
@@ -278,23 +287,24 @@ async function evaluate(engine, vectorsDir) {
         counts[0] += 1;
         passed += 1;
       }
-      perFormat.set(entry.format, counts);
+      perLane.set(key, counts);
     }
     if (messages.length > 0) {
       failures.push({ vector: entry.id, messages });
     }
   }
 
-  const formats = manifest.formats.map((coverage) => {
-    const [formatPassed, formatFailed] = coverage.covered
-      ? perFormat.get(coverage.format) ?? [0, 0]
+  const lanes = manifest.lanes.map((coverage) => {
+    const [lanePassed, laneFailed] = coverage.covered
+      ? perLane.get(laneKey(coverage.format, coverage.layer)) ?? [0, 0]
       : [0, 0];
     return {
       format: coverage.format,
+      layer: coverage.layer,
       covered: coverage.covered,
       vectors: coverage.vectors,
-      passed: formatPassed,
-      failed: formatFailed,
+      passed: lanePassed,
+      failed: laneFailed,
     };
   });
 
@@ -302,9 +312,10 @@ async function evaluate(engine, vectorsDir) {
     runtime: RUNTIME,
     vectors: vectorsDir,
     schema: manifest.schema,
+    native_reach: nativeReach,
     native_lane_formats: manifest.native_lane_formats,
     coverage: manifest.coverage,
-    formats,
+    lanes,
     entries: manifest.entries.length,
     covered: checked,
     uncovered: manifest.entries.length - checked,
@@ -315,11 +326,20 @@ async function evaluate(engine, vectorsDir) {
   };
 }
 
+function laneKey(format, layer) {
+  return `${format}/${layer}`;
+}
+
+const yesNo = (flag) => (flag ? 'yes' : 'no');
+
 function printReport(report) {
   console.log(
     `conformance: runtime=${report.runtime} vectors=${report.vectors} schema=${report.schema} entries=${report.entries}`
   );
-  console.log(`native_lane_formats: ${report.native_lane_formats.join(', ')}`);
+  console.log(`native_reach (${report.native_lane_formats.join(', ')}):`);
+  for (const [format, reach] of Object.entries(report.native_reach)) {
+    console.log(`  ${format}: parse=${yesNo(reach.parse)} hub=${yesNo(reach.hub)}`);
+  }
   console.log('coverage:');
   for (const line of report.coverage) console.log(`  ${line}`);
   for (const failure of report.failures) {
@@ -327,11 +347,12 @@ function printReport(report) {
       console.log(`FAIL ${failure.vector}: ${message}`);
     }
   }
-  for (const format of report.formats) {
-    if (format.covered) {
-      console.log(`format ${format.format}: ${format.passed} passed, ${format.failed} failed`);
+  for (const lane of report.lanes) {
+    const key = laneKey(lane.format, lane.layer);
+    if (lane.covered) {
+      console.log(`lane ${key}: ${lane.passed} passed, ${lane.failed} failed`);
     } else {
-      console.log(`format ${format.format}: not covered (${format.vectors} vectors)`);
+      console.log(`lane ${key}: not covered (${lane.vectors} vectors)`);
     }
   }
   if (report.result === 'pass') {
