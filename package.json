@@ -30,6 +30,7 @@
     "parity": "node examples/parity-node.mjs",
     "conformance": "node examples/conformance-node.mjs",
     "batch": "node examples/batch-node.mjs",
+    "diff": "node examples/diff-node.mjs",
     "check-package": "node scripts/check-package.mjs"
   },
   "repository": {
