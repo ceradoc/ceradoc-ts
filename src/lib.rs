@@ -269,6 +269,20 @@
         engine.convert_rst_to_asciidoc(input)
     }
 
+    // ---- Batch ----
+
+    /// Batch conversion (#47, ceradoc-ruby#674): `requests_json` is an array
+    /// of `{input, from, to}` objects; returns the JSON array of per-item
+    /// results (`{ok: true, output}` or `{ok: false, error: {code, message}}`),
+    /// in request order. A failing item is data, never an exception.
+    #[wasm_bindgen(js_name = convertMany)]
+    pub fn convert_many(artifact_json: &str, requests_json: &str) -> Result<String, String> {
+        let requests: Vec<ceradoc_core::ConvertRequest> = serde_json::from_str(requests_json)
+            .map_err(|e| format!("requests json: {e}"))?;
+        let results = ceradoc_core::convert_many_with_artifact(&requests, Some(artifact_json));
+        serde_json::to_string(&results).map_err(|e| e.to_string())
+    }
+
     /// Parse the sealed vector corpus manifest (`manifest.yml`) and return
     /// its JSON projection: schema, `native_reach` (per format, a `parse`
     /// and a `hub` flag), the derived `native_lane_formats`, the generated
