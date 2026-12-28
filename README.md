@@ -121,6 +121,15 @@ the document's `uuid` attribute, else seeded deterministically from the
 document; `pretty` selects compact or indented JSON (default `true`). OSCAL is
 a serializer-only lane — there is no OSCAL parser.
 
+The two container formats parse their OPC ZIP package directly to CoreModel
+(ceradoc-rs#31); ODT is input-only, DOCX also serializes a package:
+
+| Method | Input | Output |
+| --- | --- | --- |
+| `parseOdtToCore(input)` | ODT package bytes | `CoreModel` |
+| `parseDocxToCore(input)` | DOCX package bytes | `CoreModel` |
+| `coreToDocx(core)` | `CoreModel` or JSON text | DOCX package bytes |
+
 The HTML conversions are not exposed: the engine compiles them out on
 `wasm32`, so this build cannot reach them (the Python package can).
 
