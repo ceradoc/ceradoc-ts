@@ -40,6 +40,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 // The reach key that names each layer of `native_reach`.
 const REACH_KEY = { 'format-model': 'parse', hub: 'hub' };
 
+// Formats whose vector inputs are container packages (ZIP bytes), not
+// UTF-8 text: the input is handed to the lane as raw bytes.
+const BINARY_FORMATS = new Set(['odt', 'docx']);
+
 function usage() {
   return (
     'usage: conformance-node.mjs [--vectors <dir>] [--ref <ceradoc-ruby-ref>] [--report <json>]\n' +
@@ -163,6 +167,12 @@ function checkChecksum(messages, kind, relative, data, expected) {
 
 function parseModel(engine, entry, input) {
   const { layer, format } = entry;
+  if (layer === 'hub' && format === 'odt') {
+    return JSON.stringify(engine.parseOdtToCore(input));
+  }
+  if (layer === 'hub' && format === 'docx') {
+    return JSON.stringify(engine.parseDocxToCore(input));
+  }
   if (layer === 'hub' && format === 'asciidoc') {
     return JSON.stringify(engine.parseToCore(input));
   }
@@ -272,7 +282,9 @@ async function evaluate(engine, vectorsDir) {
     const inputBytes = await readBytes(vectorsDir, entry.input, messages, 'input');
     const sealedBytes = await readBytes(vectorsDir, entry.sealed.json, messages, 'sealed json');
     const yamlBytes = await readBytes(vectorsDir, entry.sealed.yaml, messages, 'sealed yaml');
-    const inputText = decodeText(inputBytes, entry.input, messages, 'input');
+    const inputPayload = BINARY_FORMATS.has(entry.format)
+      ? inputBytes
+      : decodeText(inputBytes, entry.input, messages, 'input');
     const sealedText = decodeText(sealedBytes, entry.sealed.json, messages, 'sealed json');
     checkChecksum(messages, 'input', entry.input, inputBytes, entry.sha256.input);
     checkChecksum(messages, 'sealed json', entry.sealed.json, sealedBytes, entry.sha256.json);
@@ -281,8 +293,8 @@ async function evaluate(engine, vectorsDir) {
     // Coverage is decided per (format, layer), from the manifest.
     if (covers(entry)) {
       checked += 1;
-      if (inputText !== null && sealedText !== null) {
-        checkModel(engine, entry, inputText, sealedText, messages);
+      if (inputPayload !== null && sealedText !== null) {
+        checkModel(engine, entry, inputPayload, sealedText, messages);
       }
       const key = laneKey(entry.format, entry.layer);
       const counts = perLane.get(key) ?? [0, 0];
