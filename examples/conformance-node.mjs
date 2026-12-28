@@ -193,6 +193,12 @@ function parseModel(engine, entry, input) {
   if (layer === 'format-model' && format === 'rst') {
     return JSON.stringify(engine.parseRst(input));
   }
+  if (layer === 'hub' && format === 'cham') {
+    return JSON.stringify(engine.parseChamToCore(input));
+  }
+  if (layer === 'format-model' && format === 'cham') {
+    return JSON.stringify(engine.parseCham(input));
+  }
   throw new Error(`no native lane parse for ${layer}/${format}`);
 }
 

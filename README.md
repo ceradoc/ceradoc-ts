@@ -78,7 +78,7 @@ const ceradoc = await initCeradoc(undefined, wasmUrl);
 | `convertMany(requests)` | list of `{input, from, to}` | list of `{ok: true, output}` or `{ok: false, error: {code, message}}` |
 | `diffCore(a, b)` | two `CoreModel`s or JSON texts | `DiffReport`: `{changes: DiffChange[]}` |
 
-The three PARG-backed lanes each parse through their own grammar, so their
+The four PARG-backed lanes each parse through their own grammar, so their
 methods build the engine from the artifact bundled for that lane:
 
 | Method | Input | Output |
@@ -98,6 +98,28 @@ methods build the engine from the artifact bundled for that lane:
 | `serializeCoreToRst(core)` | `CoreModel` or JSON text | reStructuredText text |
 | `convertRstToMarkdown(input)` | reStructuredText text | Markdown text |
 | `convertRstToAsciidoc(input)` | reStructuredText text | AsciiDoc text |
+| `parseCham(input)` | CHAM text | `LaneModel` |
+| `parseChamToCore(input)` | CHAM text | `CoreModel` |
+| `chamToCore(model)` | `LaneModel` or JSON text | `CoreModel` |
+| `chamFromCore(core)` | `CoreModel` or JSON text | `LaneModel` |
+| `serializeChamModel(model)` | `LaneModel` or JSON text | CHAM text |
+| `serializeCoreToCham(core)` | `CoreModel` or JSON text | CHAM text |
+| `toCham(input)` | CHAM text | CHAM text |
+| `convertChamToMarkdown(input)` | CHAM text | Markdown text |
+| `convertChamToAsciidoc(input)` | CHAM text | AsciiDoc text |
+
+OSCAL catalog serialization (CoreModel hub in, OSCAL text out):
+
+| Method | Input | Output |
+| --- | --- | --- |
+| `oscalFromCore(core)` | `CoreModel` or JSON text | `OscalCatalog` |
+| `coreToOscal(core, options?)` | `CoreModel` or JSON text + `{ format?: 'yaml' \| 'json' \| 'xml', pretty?: boolean, uuid?: string }` | OSCAL text |
+
+`coreToOscal` mirrors `Ceradoc.serialize(core, to: :oscal, format:, pretty:,
+uuid:)`: the catalog `uuid` is the explicit `uuid` when given, else read from
+the document's `uuid` attribute, else seeded deterministically from the
+document; `pretty` selects compact or indented JSON (default `true`). OSCAL is
+a serializer-only lane — there is no OSCAL parser.
 
 The HTML conversions are not exposed: the engine compiles them out on
 `wasm32`, so this build cannot reach them (the Python package can).

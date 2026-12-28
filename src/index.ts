@@ -29,6 +29,17 @@ import init, {
   serializeCoreToRst as wasmSerializeCoreToRst,
   convertRstToMarkdown as wasmConvertRstToMarkdown,
   convertRstToAsciidoc as wasmConvertRstToAsciidoc,
+  parseCham as wasmParseCham,
+  parseChamToCore as wasmParseChamToCore,
+  chamToCore as wasmChamToCore,
+  chamFromCore as wasmChamFromCore,
+  serializeChamModel as wasmSerializeChamModel,
+  serializeCoreToCham as wasmSerializeCoreToCham,
+  toCham as wasmToCham,
+  convertChamToMarkdown as wasmConvertChamToMarkdown,
+  convertChamToAsciidoc as wasmConvertChamToAsciidoc,
+  oscalFromCore as wasmOscalFromCore,
+  coreToOscal as wasmCoreToOscal,
   serializeCoreToAdoc as wasmSerializeCoreToAdoc,
   serializeCoreToAsciidoc as wasmSerializeCoreToAsciidoc,
   serializeCoreToMarkdown as wasmSerializeCoreToMarkdown,
@@ -63,7 +74,7 @@ export type InflatedTree = AdocModel | CoreModel | MdModel | LaneModel;
 
 /**
  * A format-model document from a lane this build's generated typings do not
- * yet cover (Selagraph, LaTeX, reStructuredText). The wire shape is the
+ * yet cover (Selagraph, LaTeX, reStructuredText, CHAM). The wire shape is the
  * model schema's, keyed by the same `type` discriminator; only the discriminator
  * is asserted here rather than inventing typings the generator has not
  * produced.
@@ -178,6 +189,25 @@ export interface NeedsProvides {
   nodes: NeedsProvidesEntry[];
 }
 
+/** The OSCAL catalog model (`Ceradoc::Oscal.to_catalog(core).to_hash`):
+ * the deterministic `uuid` plus the catalog's metadata, groups and controls. */
+export interface OscalCatalog {
+  uuid: string;
+  metadata?: Record<string, unknown>;
+  groups?: unknown[];
+  controls?: unknown[];
+  [key: string]: unknown;
+}
+
+/** Options for `coreToOscal`: the output serialization format (`yaml`
+ * default), pretty-printed vs compact JSON, and an explicit catalog
+ * `uuid` overriding the document-derived one. */
+export interface OscalSerializeOptions {
+  format?: 'yaml' | 'json' | 'xml';
+  pretty?: boolean;
+  uuid?: string;
+}
+
 /** One semantic-diff change (#50): where it sits, what happened, the
  * CoreModel class and the before/after summaries (text where the element
  * has text). `from_path` carries the old path of a `moved` element. */
@@ -261,6 +291,28 @@ export interface CeradocEngine {
   convertRstToMarkdown(input: string): string;
   /** reStructuredText -> AsciiDoc bytes-in/bytes-out conversion. */
   convertRstToAsciidoc(input: string): string;
+  /** Parse CHAM input into the CHAM format model. */
+  parseCham(input: string): LaneModel;
+  /** Parse CHAM input into the CoreModel hub. */
+  parseChamToCore(input: string): CoreModel;
+  /** Transform a CHAM format model to the CoreModel hub. */
+  chamToCore(formatModel: ModelInput<LaneModel>): CoreModel;
+  /** Transform a CoreModel hub to the CHAM format model. */
+  chamFromCore(core: ModelInput<CoreModel>): LaneModel;
+  /** Serialize a CHAM format model to CHAM text. */
+  serializeChamModel(formatModel: ModelInput<LaneModel>): string;
+  /** Serialize a CoreModel hub to CHAM text. */
+  serializeCoreToCham(core: ModelInput<CoreModel>): string;
+  /** Parse CHAM input and serialize back to CHAM text. */
+  toCham(input: string): string;
+  /** CHAM -> Markdown bytes-in/bytes-out conversion. */
+  convertChamToMarkdown(input: string): string;
+  /** CHAM -> AsciiDoc bytes-in/bytes-out conversion. */
+  convertChamToAsciidoc(input: string): string;
+  /** Project a CoreModel hub to the OSCAL catalog model. */
+  oscalFromCore(core: ModelInput<CoreModel>): OscalCatalog;
+  /** Serialize a CoreModel hub to OSCAL text (`yaml` default, `json`, `xml`). */
+  coreToOscal(core: ModelInput<CoreModel>, options?: OscalSerializeOptions): string;
   /** Needs/provides view over a CoreModel hub. */
   needsProvides(core: ModelInput<CoreModel>): NeedsProvides;
   /** Needs/provides view over a single CoreModel node subtree. */
@@ -412,6 +464,44 @@ export async function initCeradoc(
     },
     convertRstToAsciidoc(input: string): string {
       return wasmConvertRstToAsciidoc(input);
+    },
+    parseCham(input: string): LaneModel {
+      return parseModel<LaneModel>(wasmParseCham(input));
+    },
+    parseChamToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseChamToCore(input));
+    },
+    chamToCore(formatModel: ModelInput<LaneModel>): CoreModel {
+      return parseModel<CoreModel>(wasmChamToCore(asJson(formatModel)));
+    },
+    chamFromCore(core: ModelInput<CoreModel>): LaneModel {
+      return parseModel<LaneModel>(wasmChamFromCore(asJson(core)));
+    },
+    serializeChamModel(formatModel: ModelInput<LaneModel>): string {
+      return wasmSerializeChamModel(asJson(formatModel));
+    },
+    serializeCoreToCham(core: ModelInput<CoreModel>): string {
+      return wasmSerializeCoreToCham(asJson(core));
+    },
+    toCham(input: string): string {
+      return wasmToCham(input);
+    },
+    convertChamToMarkdown(input: string): string {
+      return wasmConvertChamToMarkdown(input);
+    },
+    convertChamToAsciidoc(input: string): string {
+      return wasmConvertChamToAsciidoc(input);
+    },
+    oscalFromCore(core: ModelInput<CoreModel>): OscalCatalog {
+      return parseModel<OscalCatalog>(wasmOscalFromCore(asJson(core)));
+    },
+    coreToOscal(core: ModelInput<CoreModel>, options: OscalSerializeOptions = {}): string {
+      return wasmCoreToOscal(
+        asJson(core),
+        options.format ?? 'yaml',
+        options.pretty ?? true,
+        options.uuid ?? '',
+      );
     },
     needsProvides(core: ModelInput<CoreModel>): NeedsProvides {
       return parseModel<NeedsProvides>(wasmNeedsProvides(asJson(core)));
