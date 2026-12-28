@@ -11,7 +11,8 @@
 //   integrity  the input and sealed files match the manifest checksums.
 //
 // Reach is decided per layer, not per format: `parse` names the format-model
-// lane and `hub` the CoreModel lane. A lane without a native lane is reported
+// lane, `hub` the CoreModel lane and `mirror` the serializer-only CoreModel ->
+// Mirror lane. A lane without a native lane is reported
 // as "not covered", never as a pass — a parse-only format runs its
 // format-model vectors and has its hub vectors reported as not covered. The
 // coverage statement is generated from the manifest. The manifest reading,
@@ -38,7 +39,7 @@ import {
 const RUNTIME = 'ceradoc-ts';
 const here = dirname(fileURLToPath(import.meta.url));
 // The reach key that names each layer of `native_reach`.
-const REACH_KEY = { 'format-model': 'parse', hub: 'hub' };
+const REACH_KEY = { 'format-model': 'parse', hub: 'hub', mirror: 'mirror' };
 
 // Formats whose vector inputs are container packages (ZIP bytes), not
 // UTF-8 text: the input is handed to the lane as raw bytes.
@@ -165,6 +166,17 @@ function checkChecksum(messages, kind, relative, data, expected) {
   }
 }
 
+// Parse one source format to the CoreModel hub JSON text.
+function parseHub(engine, format, input) {
+  if (format === 'asciidoc') return JSON.stringify(engine.parseToCore(input));
+  if (format === 'markdown') return JSON.stringify(engine.parseMarkdownToCore(input));
+  if (format === 'selagraph') return JSON.stringify(engine.parseSelagraphToCore(input));
+  if (format === 'latex') return JSON.stringify(engine.parseLatexToCore(input));
+  if (format === 'rst') return JSON.stringify(engine.parseRstToCore(input));
+  if (format === 'html') return JSON.stringify(engine.parseHtmlToCore(input));
+  throw new Error(`no native lane parse for hub/${format}`);
+}
+
 function parseModel(engine, entry, input) {
   const { layer, format } = entry;
   if (layer === 'hub' && format === 'odt') {
@@ -173,35 +185,20 @@ function parseModel(engine, entry, input) {
   if (layer === 'hub' && format === 'docx') {
     return JSON.stringify(engine.parseDocxToCore(input));
   }
-  if (layer === 'hub' && format === 'asciidoc') {
-    return JSON.stringify(engine.parseToCore(input));
+  if (layer === 'hub') {
+    return parseHub(engine, format, input);
   }
-  if (layer === 'format-model' && format === 'asciidoc') {
-    return JSON.stringify(engine.parseAsciidoc(input));
+  if (layer === 'mirror') {
+    // Serializer-side lane: parse the source format to the hub, then project
+    // the CoreModel through the engine's Mirror serializer.
+    return JSON.stringify(engine.coreToMirror(parseHub(engine, format, input)));
   }
-  if (layer === 'hub' && format === 'markdown') {
-    return JSON.stringify(engine.parseMarkdownToCore(input));
-  }
-  if (layer === 'format-model' && format === 'markdown') {
-    return JSON.stringify(engine.parseMarkdown(input));
-  }
-  if (layer === 'hub' && format === 'selagraph') {
-    return JSON.stringify(engine.parseSelagraphToCore(input));
-  }
-  if (layer === 'format-model' && format === 'selagraph') {
-    return JSON.stringify(engine.parseSelagraph(input));
-  }
-  if (layer === 'hub' && format === 'latex') {
-    return JSON.stringify(engine.parseLatexToCore(input));
-  }
-  if (layer === 'format-model' && format === 'latex') {
-    return JSON.stringify(engine.parseLatex(input));
-  }
-  if (layer === 'hub' && format === 'rst') {
-    return JSON.stringify(engine.parseRstToCore(input));
-  }
-  if (layer === 'format-model' && format === 'rst') {
-    return JSON.stringify(engine.parseRst(input));
+  if (layer === 'format-model') {
+    if (format === 'asciidoc') return JSON.stringify(engine.parseAsciidoc(input));
+    if (format === 'markdown') return JSON.stringify(engine.parseMarkdown(input));
+    if (format === 'selagraph') return JSON.stringify(engine.parseSelagraph(input));
+    if (format === 'latex') return JSON.stringify(engine.parseLatex(input));
+    if (format === 'rst') return JSON.stringify(engine.parseRst(input));
   }
   if (layer === 'hub' && format === 'cham') {
     return JSON.stringify(engine.parseChamToCore(input));
@@ -356,7 +353,9 @@ function printReport(report) {
   );
   console.log(`native_reach (${report.native_lane_formats.join(', ')}):`);
   for (const [format, reach] of Object.entries(report.native_reach)) {
-    console.log(`  ${format}: parse=${yesNo(reach.parse)} hub=${yesNo(reach.hub)}`);
+    let line = `  ${format}: parse=${yesNo(reach.parse)} hub=${yesNo(reach.hub)}`;
+    if ('mirror' in reach) line += ` mirror=${yesNo(reach.mirror)}`;
+    console.log(line);
   }
   console.log('coverage:');
   for (const line of report.coverage) console.log(`  ${line}`);

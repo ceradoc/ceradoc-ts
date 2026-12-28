@@ -107,6 +107,9 @@ methods build the engine from the artifact bundled for that lane:
 | `toCham(input)` | CHAM text | CHAM text |
 | `convertChamToMarkdown(input)` | CHAM text | Markdown text |
 | `convertChamToAsciidoc(input)` | CHAM text | AsciiDoc text |
+| `parseHtmlToCore(input)` | HTML text | `CoreModel` |
+| `coreToHtml(core)` | `CoreModel` or JSON text | HTML text |
+| `coreToMirror(core)` | `CoreModel` or JSON text | `MirrorModel` (ProseMirror-compatible JSON) |
 
 OSCAL catalog serialization (CoreModel hub in, OSCAL text out):
 
@@ -130,8 +133,11 @@ The two container formats parse their OPC ZIP package directly to CoreModel
 | `parseDocxToCore(input)` | DOCX package bytes | `CoreModel` |
 | `coreToDocx(core)` | `CoreModel` or JSON text | DOCX package bytes |
 
-The HTML conversions are not exposed: the engine compiles them out on
-`wasm32`, so this build cannot reach them (the Python package can).
+HTML has no format-model lane: the engine parses HTML through moxml-rs +
+leptris-rs straight to the `CoreModel` hub and serializes the hub back with
+the same lane (ceradoc/ceradoc-rs#31). Mirror is serializer-side only:
+`coreToMirror` projects the `CoreModel` hub to the Mirror node tree, and
+there is no Mirror parse lane.
 
 Batch conversion (#47, ceradoc-ruby#674): `convertMany(requests)` converts a
 list of `{input, from, to}` documents in one call and returns one
@@ -181,8 +187,8 @@ Module-level conformance helpers (shared with the Rust and Python runners,
 ## Cross-runtime conformance
 
 `examples/conformance-node.mjs` replays the sealed parity vector corpus from
-`ceradoc-ruby` through the WASM package under Node at both model layers (`hub`
-and `format-model`). Coverage is decided per (format, layer) from the
+`ceradoc-ruby` through the WASM package under Node at each sealed layer
+(`hub`, `format-model` and the serializer-only `mirror`). Coverage is decided per (format, layer) from the
 manifest's `native_reach`, and a lane without a native lane is reported as
 "not covered", never as a pass:
 
@@ -195,8 +201,9 @@ node examples/conformance-node.mjs --vectors /path/to/ceradoc-ruby/roundtrip/vec
 `--ref <commit|tag|branch>` fetches `roundtrip/vectors/` from `ceradoc-ruby`
 at that ref so every runtime tests the identical corpus. The coverage
 statement is generated from the manifest's `native_reach` (`parse` names the
-format-model lane, `hub` the CoreModel lane): a parse-only format runs its
-format-model vectors and has its hub vectors reported as not covered. A
+format-model lane, `hub` the CoreModel lane, `mirror` the CoreModel -> Mirror
+serializer lane): a parse-only format runs its format-model vectors and has
+its hub vectors reported as not covered. A
 failure names the vector id and the diverging node path, and the JSON report
 is the nightly drift artifact (`conformance-nightly.yml`).
 

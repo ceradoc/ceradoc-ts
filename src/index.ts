@@ -43,6 +43,9 @@ import init, {
   parseOdtToCore as wasmParseOdtToCore,
   parseDocxToCore as wasmParseDocxToCore,
   coreToDocx as wasmCoreToDocx,
+  parseHtmlToCore as wasmParseHtmlToCore,
+  coreToHtml as wasmCoreToHtml,
+  coreToMirror as wasmCoreToMirror,
   serializeCoreToAdoc as wasmSerializeCoreToAdoc,
   serializeCoreToAsciidoc as wasmSerializeCoreToAsciidoc,
   serializeCoreToMarkdown as wasmSerializeCoreToMarkdown,
@@ -84,6 +87,11 @@ export type InflatedTree = AdocModel | CoreModel | MdModel | LaneModel;
  */
 export type LaneModel = { type: string } & Record<string, unknown>;
 
+/** A Mirror node tree: the ProseMirror-compatible JSON projection of the
+ * CoreModel hub (`coreToMirror`). Serializer-side only — there is no Mirror
+ * parse lane. */
+export type MirrorModel = { type: string } & Record<string, unknown>;
+
 /** Formats this build converts between. */
 export type Format = 'asciidoc' | 'markdown' | 'selagraph' | 'latex' | 'rst';
 
@@ -122,17 +130,20 @@ export interface ConformanceEntry {
 }
 
 /** One format's native reach: whether the engine reaches each layer
- * (`parse` names the format-model lane, `hub` the CoreModel lane). */
+ * (`parse` names the format-model lane, `hub` the CoreModel lane, `mirror`
+ * the serializer-only CoreModel -> Mirror lane; present only for the formats
+ * that seal Mirror vectors). */
 export interface ConformanceReach {
   parse: boolean;
   hub: boolean;
+  mirror?: boolean;
 }
 
 /** Coverage of one (format, layer) lane, generated from the manifest's
  * `native_reach`. A lane that is not covered is never a pass. */
 export interface ConformanceLane {
   format: string;
-  layer: 'hub' | 'format-model';
+  layer: 'hub' | 'format-model' | 'mirror';
   covered: boolean;
   vectors: number;
 }
@@ -322,6 +333,14 @@ export interface CeradocEngine {
   parseDocxToCore(input: Uint8Array): CoreModel;
   /** Serialize a CoreModel hub to DOCX package bytes. */
   coreToDocx(core: ModelInput<CoreModel>): Uint8Array;
+  /** Parse HTML input into the CoreModel hub (moxml/leptris; HTML has no
+   * format-model layer). */
+  parseHtmlToCore(input: string): CoreModel;
+  /** Serialize a CoreModel hub to HTML (moxml/leptris). */
+  coreToHtml(core: ModelInput<CoreModel>): string;
+  /** Serialize a CoreModel hub to the Mirror node JSON (ProseMirror-compatible;
+   * serializer-side only). */
+  coreToMirror(core: ModelInput<CoreModel>): MirrorModel;
   /** Needs/provides view over a CoreModel hub. */
   needsProvides(core: ModelInput<CoreModel>): NeedsProvides;
   /** Needs/provides view over a single CoreModel node subtree. */
@@ -520,6 +539,15 @@ export async function initCeradoc(
     },
     coreToDocx(core: ModelInput<CoreModel>): Uint8Array {
       return wasmCoreToDocx(asJson(core));
+    },
+    parseHtmlToCore(input: string): CoreModel {
+      return parseModel<CoreModel>(wasmParseHtmlToCore(input));
+    },
+    coreToHtml(core: ModelInput<CoreModel>): string {
+      return wasmCoreToHtml(asJson(core));
+    },
+    coreToMirror(core: ModelInput<CoreModel>): MirrorModel {
+      return parseModel<MirrorModel>(wasmCoreToMirror(asJson(core)));
     },
     needsProvides(core: ModelInput<CoreModel>): NeedsProvides {
       return parseModel<NeedsProvides>(wasmNeedsProvides(asJson(core)));
