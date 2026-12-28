@@ -397,6 +397,35 @@
         ceradoc_core::core_to_docx(&core)
     }
 
+    // ---- HTML ----
+
+    /// Parse HTML input straight to the CoreModel hub JSON through the
+    /// engine's moxml-rs + leptris-rs lane (HTML has no format-model layer).
+    #[wasm_bindgen(js_name = parseHtmlToCore)]
+    pub fn parse_html_to_core(input: &str) -> Result<String, String> {
+        to_json(&ceradoc_core::html::html_to_core(input)?)
+    }
+
+    /// Serialize CoreModel hub JSON to HTML through the engine's moxml-rs +
+    /// leptris-rs lane.
+    #[wasm_bindgen(js_name = coreToHtml)]
+    pub fn core_to_html(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        ceradoc_core::html::core_to_html(&core)
+    }
+
+    // ---- Mirror ----
+
+    /// Serialize CoreModel hub JSON to the Mirror node wire JSON
+    /// (ProseMirror-compatible; the Rust port of Ruby
+    /// `Ceradoc::Mirror.transform`). Mirror is serializer-side: there is
+    /// no Mirror parse lane.
+    #[wasm_bindgen(js_name = coreToMirror)]
+    pub fn core_to_mirror(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        to_json(&ceradoc_core::mirror::core_to_mirror(&core)?)
+    }
+
     // ---- Batch ----
 
     /// Batch conversion (#47, ceradoc-ruby#674): `requests_json` is an array
