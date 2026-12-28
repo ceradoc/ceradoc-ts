@@ -33,6 +33,8 @@ jobs:
         run: node examples/lane-parity-node.mjs
       - name: OSCAL serializer parity
         run: node examples/oscal-parity-node.mjs
+      - name: HTML and Mirror lane parity
+        run: node examples/html-mirror-node.mjs
       - name: Batch conversion fixture (convertMany)
         run: node examples/batch-node.mjs
       - name: Semantic diff fixture (diffCore)
