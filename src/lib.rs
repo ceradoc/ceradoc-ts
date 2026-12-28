@@ -16,6 +16,7 @@
         include_str!("../grammar/ceradoc-selagraph.artifact.json");
     const LATEX_ARTIFACT: &str = include_str!("../grammar/ceradoc-latex.artifact.json");
     const RST_ARTIFACT: &str = include_str!("../grammar/ceradoc-rst.artifact.json");
+    const CHAM_ARTIFACT: &str = include_str!("../grammar/ceradoc-cham.artifact.json");
 
     /// Return the bundled sealed AsciiDoc artifact JSON text.
     #[wasm_bindgen(js_name = defaultArtifact)]
@@ -278,6 +279,98 @@
     pub fn convert_rst_to_asciidoc(input: &str) -> Result<String, String> {
         let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
         engine.convert_rst_to_asciidoc(input)
+    }
+
+
+    // ---- CHAM ----
+
+    /// Parse CHAM input into the CHAM format-model JSON.
+    #[wasm_bindgen(js_name = parseCham)]
+    pub fn parse_cham(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        to_json(&engine.parse_cham(input)?)
+    }
+
+    /// Parse CHAM input directly to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = parseChamToCore)]
+    pub fn parse_cham_to_core(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        to_json(&engine.parse_cham_to_core(input)?)
+    }
+
+    /// Transform a CHAM format-model JSON to the CoreModel hub JSON.
+    #[wasm_bindgen(js_name = chamToCore)]
+    pub fn cham_to_core(format_model_json: &str) -> Result<String, String> {
+        let format_model = parse_json(format_model_json, "cham format model")?;
+        to_json(&ceradoc_core::cham_to_core(&format_model)?)
+    }
+
+    /// Transform a CoreModel hub JSON to the CHAM format-model JSON.
+    #[wasm_bindgen(js_name = chamFromCore)]
+    pub fn cham_from_core(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        to_json(&ceradoc_core::cham_from_core(&core)?)
+    }
+
+    /// Serialize a CHAM format-model JSON to CHAM text.
+    #[wasm_bindgen(js_name = serializeChamModel)]
+    pub fn serialize_cham_model(format_model_json: &str) -> Result<String, String> {
+        let format_model = parse_json(format_model_json, "cham format model")?;
+        ceradoc_core::cham_serialize::serialize_cham_model(&format_model)
+    }
+
+    /// Serialize CoreModel hub JSON to CHAM text.
+    #[wasm_bindgen(js_name = serializeCoreToCham)]
+    pub fn serialize_core_to_cham(core_json: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        let core = parse_json(core_json, "core")?;
+        engine.serialize_core_to_cham(&core)
+    }
+
+    /// Parse CHAM input to CoreModel and serialize back to CHAM text.
+    #[wasm_bindgen(js_name = toCham)]
+    pub fn to_cham(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        engine.to_cham(input)
+    }
+
+    /// CHAM -> Markdown bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertChamToMarkdown)]
+    pub fn convert_cham_to_markdown(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        engine.convert_cham_to_markdown(input)
+    }
+
+    /// CHAM -> AsciiDoc bytes-in/bytes-out conversion.
+    #[wasm_bindgen(js_name = convertChamToAsciidoc)]
+    pub fn convert_cham_to_asciidoc(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        engine.convert_cham_to_asciidoc(input)
+    }
+
+    // ---- OSCAL ----
+
+    /// Project CoreModel hub JSON text to the OSCAL catalog model JSON
+    /// (`Ceradoc::Oscal.to_catalog(core).to_hash`).
+    #[wasm_bindgen(js_name = oscalFromCore)]
+    pub fn oscal_from_core(core_json: &str) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        to_json(&ceradoc_core::oscal_from_core(&core)?)
+    }
+
+    /// Serialize CoreModel hub JSON text to OSCAL text in the requested
+    /// format (`"yaml"` default, `"json"` or `"xml"`). An empty `uuid`
+    /// means the catalog UUID is derived from the document.
+    #[wasm_bindgen(js_name = coreToOscal)]
+    pub fn core_to_oscal(
+        core_json: &str,
+        format: &str,
+        pretty: bool,
+        uuid: &str,
+    ) -> Result<String, String> {
+        let core = parse_json(core_json, "core")?;
+        let uuid = if uuid.is_empty() { None } else { Some(uuid) };
+        ceradoc_core::core_to_oscal(&core, format, pretty, uuid)
     }
 
     // ---- Batch ----
