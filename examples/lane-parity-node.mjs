@@ -243,6 +243,73 @@ async function main() {
     }
   }
 
+  // ODT and DOCX container lanes (ceradoc-rs#31): replay the engine's
+  // package fixtures against the Ruby lane's CoreModel JSON; DOCX also
+  // round-trips through coreToDocx to the Ruby serialize golden.
+  const containerCounts = { odt: 0, docx: 0 };
+  const fixtureNames = readdirSync(FIXTURES_DIR).sort();
+
+  for (const file of fixtureNames.filter((name) => /^odt_.*\.odt$/.test(name))) {
+    const name = file.slice(0, -4);
+    const expectedText = readFileSync(join(FIXTURES_DIR, `${name}.core.json`), 'utf8');
+    let actualText;
+    try {
+      actualText = JSON.stringify(engine.parseOdtToCore(readFileSync(join(FIXTURES_DIR, file))));
+    } catch (error) {
+      failures.push(`odt ${name}: parse failed: ${error.message}`);
+      continue;
+    }
+    const diff = firstDifference(JSON.parse(actualText), JSON.parse(expectedText));
+    if (diff) {
+      failures.push(`odt ${name} to_core at ${diff}`);
+      continue;
+    }
+    containerCounts.odt += 1;
+  }
+
+  for (const file of fixtureNames.filter((name) => /^docx_.*\.docx$/.test(name))) {
+    const name = file.slice(0, -5);
+    const expectedText = readFileSync(join(FIXTURES_DIR, `${name}.core.json`), 'utf8');
+    let actualText;
+    try {
+      actualText = JSON.stringify(engine.parseDocxToCore(readFileSync(join(FIXTURES_DIR, file))));
+    } catch (error) {
+      failures.push(`docx ${name}: parse failed: ${error.message}`);
+      continue;
+    }
+    const diff = firstDifference(JSON.parse(actualText), JSON.parse(expectedText));
+    if (diff) {
+      failures.push(`docx ${name} to_core at ${diff}`);
+      continue;
+    }
+    let packageBytes;
+    let reparsedText;
+    try {
+      packageBytes = engine.coreToDocx(actualText);
+      if (!(packageBytes instanceof Uint8Array)) {
+        failures.push(`docx ${name}: coreToDocx did not return bytes`);
+        continue;
+      }
+      reparsedText = JSON.stringify(engine.parseDocxToCore(packageBytes));
+    } catch (error) {
+      failures.push(`docx ${name}: roundtrip failed: ${error.message}`);
+      continue;
+    }
+    const roundtripExpected = JSON.parse(
+      readFileSync(join(FIXTURES_DIR, `${name}.roundtrip.core.json`), 'utf8'),
+    );
+    const roundtripDiff = firstDifference(JSON.parse(reparsedText), roundtripExpected);
+    if (roundtripDiff) {
+      failures.push(`docx ${name} roundtrip at ${roundtripDiff}`);
+      continue;
+    }
+    containerCounts.docx += 1;
+  }
+
+  for (const [lane, checked] of Object.entries(containerCounts)) {
+    console.log(`lane ${lane}: ${checked} package fixtures conform (to_core + serialize)`);
+  }
+
   if (failures.length > 0) {
     console.error(`\n${failures.length} failure(s):`);
     for (const failure of failures) console.error(`  ${failure}`);

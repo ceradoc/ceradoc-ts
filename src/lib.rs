@@ -373,6 +373,30 @@
         ceradoc_core::core_to_oscal(&core, format, pretty, uuid)
     }
 
+    // ---- ODT and DOCX container lanes (ceradoc-rs#31) ----
+
+    /// Parse an ODT package (Uint8Array) into CoreModel hub JSON text.
+    #[wasm_bindgen(js_name = parseOdtToCore)]
+    pub fn parse_odt_to_core(input: &[u8]) -> Result<String, String> {
+        let value = ceradoc_core::odt_to_core(input)?;
+        serde_json::to_string(&value).map_err(|e| e.to_string())
+    }
+
+    /// Parse a DOCX package (Uint8Array) into CoreModel hub JSON text.
+    #[wasm_bindgen(js_name = parseDocxToCore)]
+    pub fn parse_docx_to_core(input: &[u8]) -> Result<String, String> {
+        let value = ceradoc_core::docx_to_core(input)?;
+        serde_json::to_string(&value).map_err(|e| e.to_string())
+    }
+
+    /// Serialize CoreModel hub JSON text to DOCX package bytes.
+    #[wasm_bindgen(js_name = coreToDocx)]
+    pub fn core_to_docx(core_json: &str) -> Result<Vec<u8>, String> {
+        let core: serde_json::Value =
+            serde_json::from_str(core_json).map_err(|e| format!("core json: {e}"))?;
+        ceradoc_core::core_to_docx(&core)
+    }
+
     // ---- Batch ----
 
     /// Batch conversion (#47, ceradoc-ruby#674): `requests_json` is an array

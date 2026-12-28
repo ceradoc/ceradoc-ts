@@ -40,6 +40,9 @@ import init, {
   convertChamToAsciidoc as wasmConvertChamToAsciidoc,
   oscalFromCore as wasmOscalFromCore,
   coreToOscal as wasmCoreToOscal,
+  parseOdtToCore as wasmParseOdtToCore,
+  parseDocxToCore as wasmParseDocxToCore,
+  coreToDocx as wasmCoreToDocx,
   serializeCoreToAdoc as wasmSerializeCoreToAdoc,
   serializeCoreToAsciidoc as wasmSerializeCoreToAsciidoc,
   serializeCoreToMarkdown as wasmSerializeCoreToMarkdown,
@@ -313,6 +316,12 @@ export interface CeradocEngine {
   oscalFromCore(core: ModelInput<CoreModel>): OscalCatalog;
   /** Serialize a CoreModel hub to OSCAL text (`yaml` default, `json`, `xml`). */
   coreToOscal(core: ModelInput<CoreModel>, options?: OscalSerializeOptions): string;
+  /** Parse an ODT package (ZIP bytes) into the CoreModel hub. */
+  parseOdtToCore(input: Uint8Array): CoreModel;
+  /** Parse a DOCX package (ZIP bytes) into the CoreModel hub. */
+  parseDocxToCore(input: Uint8Array): CoreModel;
+  /** Serialize a CoreModel hub to DOCX package bytes. */
+  coreToDocx(core: ModelInput<CoreModel>): Uint8Array;
   /** Needs/provides view over a CoreModel hub. */
   needsProvides(core: ModelInput<CoreModel>): NeedsProvides;
   /** Needs/provides view over a single CoreModel node subtree. */
@@ -502,6 +511,15 @@ export async function initCeradoc(
         options.pretty ?? true,
         options.uuid ?? '',
       );
+    },
+    parseOdtToCore(input: Uint8Array): CoreModel {
+      return parseModel<CoreModel>(wasmParseOdtToCore(input));
+    },
+    parseDocxToCore(input: Uint8Array): CoreModel {
+      return parseModel<CoreModel>(wasmParseDocxToCore(input));
+    },
+    coreToDocx(core: ModelInput<CoreModel>): Uint8Array {
+      return wasmCoreToDocx(asJson(core));
     },
     needsProvides(core: ModelInput<CoreModel>): NeedsProvides {
       return parseModel<NeedsProvides>(wasmNeedsProvides(asJson(core)));
