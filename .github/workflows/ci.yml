@@ -39,6 +39,8 @@ jobs:
         run: node examples/batch-node.mjs
       - name: Semantic diff fixture (diffCore)
         run: node examples/diff-node.mjs
+      - name: LML model-schema fixture (lmlImport / lmlFill / ...)
+        run: node examples/lml-node.mjs
       - name: Typed wrapper smoke
         run: node examples/convert-node.mjs
       - name: Check npm package contents

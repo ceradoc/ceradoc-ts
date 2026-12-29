@@ -426,6 +426,60 @@
         to_json(&ceradoc_core::mirror::core_to_mirror(&core)?)
     }
 
+    // ---- LML model-schema lane (ceradoc-rs#33) ----
+
+    /// Compile LML schema text into the sealed vocabulary table JSON.
+    #[wasm_bindgen(js_name = lmlImport)]
+    pub fn lml_import(lml_text: &str) -> Result<String, String> {
+        ceradoc_core::lml_import(lml_text)
+    }
+
+    /// One class's definition from a vocabulary table JSON.
+    #[wasm_bindgen(js_name = lmlDescribe)]
+    pub fn lml_describe(import_json: &str, class_name: &str) -> Result<String, String> {
+        ceradoc_core::lml_describe(import_json, class_name)
+    }
+
+    /// Hydrate an instance of the class from a data JSON and return its
+    /// JSON wire.
+    #[wasm_bindgen(js_name = lmlFill)]
+    pub fn lml_fill(
+        import_json: &str,
+        class_name: &str,
+        data_json: &str,
+    ) -> Result<String, String> {
+        ceradoc_core::lml_fill(import_json, class_name, data_json)
+    }
+
+    /// Fill an instance and serialize it through the model's own mappings
+    /// as `json`, `yaml`, `toml` or `xml`.
+    #[wasm_bindgen(js_name = lmlMaterialize)]
+    pub fn lml_materialize(
+        import_json: &str,
+        class_name: &str,
+        data_json: &str,
+        format: &str,
+    ) -> Result<String, String> {
+        ceradoc_core::lml_materialize(import_json, class_name, data_json, format)
+    }
+
+    /// Validate a data JSON against the imported class schema: the
+    /// diagnostics JSON list, `[]` when valid.
+    #[wasm_bindgen(js_name = lmlValidate)]
+    pub fn lml_validate(
+        import_json: &str,
+        class_name: &str,
+        data_json: &str,
+    ) -> Result<String, String> {
+        ceradoc_core::lml_validate(import_json, class_name, data_json)
+    }
+
+    /// The runtime's JSON Schema for the imported vocabulary.
+    #[wasm_bindgen(js_name = lmlSchemaJson)]
+    pub fn lml_schema_json(import_json: &str, root: &str) -> Result<String, String> {
+        ceradoc_core::lml_schema_json(import_json, root)
+    }
+
     // ---- Batch ----
 
     /// Batch conversion (#47, ceradoc-ruby#674): `requests_json` is an array

@@ -77,6 +77,12 @@ const ceradoc = await initCeradoc(undefined, wasmUrl);
 | `convert(input, from, to)` | text + `'asciidoc' \| 'markdown' \| 'selagraph' \| 'latex' \| 'rst'` | converted text |
 | `convertMany(requests)` | list of `{input, from, to}` | list of `{ok: true, output}` or `{ok: false, error: {code, message}}` |
 | `diffCore(a, b)` | two `CoreModel`s or JSON texts | `DiffReport`: `{changes: DiffChange[]}` |
+| `lmlImport(lmlText)` | LML schema text | `LmlVocabulary`: sealed vocabulary table (`format`, `checksum`, `classes`, …) |
+| `lmlDescribe(import, className)` | vocabulary table or JSON, class name | `LmlClass` |
+| `lmlFill(import, className, data)` | vocabulary table, class, data object or JSON | the hydrated JSON wire object |
+| `lmlMaterialize(import, className, data, format)` | as above + `'json' \| 'yaml' \| 'toml' \| 'xml'` | serialized instance text |
+| `lmlValidate(import, className, data)` | vocabulary table, class, data | `LmlDiagnostic[]` (`[]` when valid) |
+| `lmlSchemaJson(import, root?)` | vocabulary table, schema root | the runtime's JSON Schema object |
 
 The four PARG-backed lanes each parse through their own grammar, so their
 methods build the engine from the artifact bundled for that lane:
@@ -168,6 +174,20 @@ segments in the query-selector spelling (`section[1]/paragraph[2]`,
 indexes the old one). `changes` is always present, empty when the documents
 are semantically equal; invalid JSON throws.
 
+LML model-schema lane (#33, ceradoc-ruby#635): `lmlImport(lmlText)` compiles
+LML schema text through the engine's LML runtime (lutaml-rs; no LML is parsed
+in TypeScript) into the sealed vocabulary table — namespaces, classes with
+their attributes, enums, data types, mappings, the LML transfer document and
+a `sha256:` `checksum`. `lmlDescribe(import, className)` reads one class's
+entry from that same table; `lmlFill` hydrates a data object as the class;
+`lmlMaterialize` serializes it through the model's own mappings (`json`,
+`yaml`, `toml`, `xml`); `lmlValidate` returns `LmlDiagnostic[]` with stable
+codes (`unknown_class`, `unknown_attribute`, `required_attribute`,
+`cardinality_violation`, `enum_violation`, `pattern_mismatch`,
+`type_mismatch`), `[]` when valid; `lmlSchemaJson` exposes the runtime's JSON
+Schema. The shared fixture `tests/fixtures/lml_import.json` is replayed by
+`examples/lml-node.mjs`.
+
 Model types live in `ceradoc`'s generated declarations (`AdocModel`,
 `CoreModel`, and `MdModel`); every model-returning method returns the parsed
 TypeScript objects, while serialize/convert methods return strings. The three
@@ -221,6 +241,9 @@ is the nightly drift artifact (`conformance-nightly.yml`).
   `convertMany` (#47).
 - `examples/diff-node.mjs` — replay the shared semantic-diff fixture through
   `diffCore` (#50).
+- `examples/lml-node.mjs` — replay the shared LML fixture through `lmlImport`
+  / `lmlDescribe` / `lmlFill` / `lmlMaterialize` / `lmlValidate` /
+  `lmlSchemaJson` (#33).
 
 ## Development
 

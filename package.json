@@ -32,6 +32,7 @@
     "html-mirror": "node examples/html-mirror-node.mjs",
     "batch": "node examples/batch-node.mjs",
     "diff": "node examples/diff-node.mjs",
+    "lml": "node examples/lml-node.mjs",
     "check-package": "node scripts/check-package.mjs"
   },
   "repository": {

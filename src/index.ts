@@ -57,6 +57,12 @@ import init, {
   needsProvides as wasmNeedsProvides,
   nodeNeedsProvides as wasmNodeNeedsProvides,
   diffCore as wasmDiffCore,
+  lmlImport as wasmLmlImport,
+  lmlDescribe as wasmLmlDescribe,
+  lmlFill as wasmLmlFill,
+  lmlMaterialize as wasmLmlMaterialize,
+  lmlValidate as wasmLmlValidate,
+  lmlSchemaJson as wasmLmlSchemaJson,
   conformanceManifest as wasmConformanceManifest,
   conformanceCompare as wasmConformanceCompare,
   conformanceCanonical as wasmConformanceCanonical,
@@ -240,6 +246,59 @@ export interface DiffReport {
   changes: DiffChange[];
 }
 
+/** One attribute slot of an imported LML class. */
+export interface LmlAttribute {
+  name: string;
+  type?: string | null;
+  resolved_type?: { kind: string; name: string; element?: unknown } | null;
+  required?: boolean;
+  optional?: boolean;
+  collection?: boolean;
+  cardinality?: { min?: string; max?: string } | null;
+  literal?: boolean;
+  default?: unknown;
+  values?: string[];
+  pattern?: string | null;
+  xml_role?: string | null;
+  render_nil?: boolean;
+  definition?: string | null;
+  [key: string]: unknown;
+}
+
+/** One class of an imported LML vocabulary (`lmlDescribe`). */
+export interface LmlClass {
+  name: string;
+  parent?: string | null;
+  abstract?: boolean;
+  attributes: LmlAttribute[];
+  xml_mappings?: unknown[];
+  key_value_mappings?: unknown[];
+  [key: string]: unknown;
+}
+
+/** The sealed vocabulary table (`lmlImport`) of one LML model schema. */
+export interface LmlVocabulary {
+  format: string;
+  model?: string | null;
+  checksum?: string;
+  namespaces?: { name?: string | null; uri?: string | null; prefix?: string | null }[];
+  classes: LmlClass[];
+  enums?: unknown[];
+  data_types?: unknown[];
+  primitives?: unknown[];
+  document?: unknown;
+  [key: string]: unknown;
+}
+
+/** One validation diagnostic (`lmlValidate`). */
+export interface LmlDiagnostic {
+  code: string;
+  severity: string;
+  message: string;
+  path?: string | null;
+  attribute?: string | null;
+}
+
 export interface CeradocEngine {
   /** The raw capture tree (the Ruby GrammarBackend.parse surface). */
   parseShape(entry: string, input: string): RawTree;
@@ -348,6 +407,34 @@ export interface CeradocEngine {
   /** Semantic diff of two CoreModel documents (#50): the ordered changes,
    * the same ones at the same paths as Ruby's `Ceradoc::Diff.compare`. */
   diffCore(a: ModelInput<CoreModel>, b: ModelInput<CoreModel>): DiffReport;
+  /** Compile LML schema text into the sealed vocabulary table (#33). */
+  lmlImport(lmlText: string): LmlVocabulary;
+  /** One class's definition from an LML vocabulary table. */
+  lmlDescribe(importTable: LmlVocabulary | string, className: string): LmlClass;
+  /** Hydrate an instance of the class from a data JSON (the metadata block /
+   * attribute map) and return its JSON wire. */
+  lmlFill(
+    importTable: LmlVocabulary | string,
+    className: string,
+    data: unknown,
+  ): Record<string, unknown>;
+  /** Fill an instance and serialize it through the model's own mappings as
+   * `json`, `yaml`, `toml` or `xml`. */
+  lmlMaterialize(
+    importTable: LmlVocabulary | string,
+    className: string,
+    data: unknown,
+    format: 'json' | 'yaml' | 'toml' | 'xml',
+  ): string;
+  /** Validate a data JSON against the imported class schema; `[]` when valid. */
+  lmlValidate(
+    importTable: LmlVocabulary | string,
+    className: string,
+    data: unknown,
+  ): LmlDiagnostic[];
+  /** The runtime's JSON Schema for the imported vocabulary (`root` empty for
+   * the inferred root). */
+  lmlSchemaJson(importTable: LmlVocabulary | string, root?: string): Record<string, unknown>;
 }
 
 function asJson<T>(value: ModelInput<T>): string {
@@ -557,6 +644,46 @@ export async function initCeradoc(
     },
     diffCore(a: ModelInput<CoreModel>, b: ModelInput<CoreModel>): DiffReport {
       return parseModel<DiffReport>(wasmDiffCore(asJson(a), asJson(b)));
+    },
+    lmlImport(lmlText: string): LmlVocabulary {
+      return parseModel<LmlVocabulary>(wasmLmlImport(lmlText));
+    },
+    lmlDescribe(importTable: LmlVocabulary | string, className: string): LmlClass {
+      return parseModel<LmlClass>(wasmLmlDescribe(asJson(importTable), className));
+    },
+    lmlFill(
+      importTable: LmlVocabulary | string,
+      className: string,
+      data: unknown,
+    ): Record<string, unknown> {
+      return parseModel<Record<string, unknown>>(
+        wasmLmlFill(asJson(importTable), className, asJson(data)),
+      );
+    },
+    lmlMaterialize(
+      importTable: LmlVocabulary | string,
+      className: string,
+      data: unknown,
+      format: 'json' | 'yaml' | 'toml' | 'xml',
+    ): string {
+      return wasmLmlMaterialize(asJson(importTable), className, asJson(data), format);
+    },
+    lmlValidate(
+      importTable: LmlVocabulary | string,
+      className: string,
+      data: unknown,
+    ): LmlDiagnostic[] {
+      return parseModel<LmlDiagnostic[]>(
+        wasmLmlValidate(asJson(importTable), className, asJson(data)),
+      );
+    },
+    lmlSchemaJson(
+      importTable: LmlVocabulary | string,
+      root = '',
+    ): Record<string, unknown> {
+      return parseModel<Record<string, unknown>>(
+        wasmLmlSchemaJson(asJson(importTable), root),
+      );
     },
     convert(input: string, from: Format, to: Format): string {
       if (from === 'asciidoc' && to === 'markdown') {
