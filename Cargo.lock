@@ -102,6 +102,7 @@ source = "git+https://github.com/ceradoc/ceradoc-rs?rev=8f33f4583f5de20df38ac295
 dependencies = [
  "flate2",
  "leptris",
+ "lutaml-rs",
  "moxml",
  "parsanol",
  "regex",
@@ -479,14 +480,21 @@ dependencies = [
 
 [[package]]
 name = "leptris"
-version = "1.10.8"
+version = "1.10.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccaabc1ee0fe9f02274eb7c842ce9ea9e2a8cbc88650cd44c11a13cefd31aea2"
+checksum = "41cc766e02572d98891b8ee691caee98381115d76f0bdde83d828d4204e1db90"
 dependencies = [
  "cc",
  "js-sys",
+ "leptris-descriptor",
  "wasm-bindgen",
 ]
+
+[[package]]
+name = "leptris-descriptor"
+version = "1.9.381"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "884b873390fd3b5b0751a749c38a2f53f5a6b9a569a33e1ef691347f2b6150e8"
 
 [[package]]
 name = "libc"
@@ -499,6 +507,24 @@ name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
+
+[[package]]
+name = "lutaml-rs"
+version = "0.1.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47889d7be6279a0304bc0b4357d9f56382b0b4987d3818cf6a0c4e5154bac7b3"
+dependencies = [
+ "moxml",
+ "num-bigint",
+ "num-rational",
+ "num-traits",
+ "regex",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+ "unsafe-libyaml",
+]
 
 [[package]]
 name = "memchr"
@@ -525,17 +551,31 @@ dependencies = [
  "base64",
  "dsa",
  "hmac",
+ "js-sys",
  "leptris",
  "p256",
  "p384",
  "p521",
+ "quick-xml",
  "regex",
  "rsa",
  "serde_json",
  "sha1",
  "sha2 0.10.9",
  "teptris",
+ "wasm-bindgen",
  "yeptris",
+]
+
+[[package]]
+name = "num-bigint"
+version = "0.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a5e44f723f1133c9deac646763579fdb3ac745e418f2a7af9cd0c431da1f20b9"
+dependencies = [
+ "num-integer",
+ "num-traits",
+ "serde",
 ]
 
 [[package]]
@@ -571,6 +611,18 @@ checksum = "c92800bd69a1eac91786bcfe9da64a897eb72911b8dc3095decbd07429e8048b"
 dependencies = [
  "num-integer",
  "num-traits",
+]
+
+[[package]]
+name = "num-rational"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f83d14da390562dca69fc84082e73e548e1ad308d24accdedd2720017cb37824"
+dependencies = [
+ "num-bigint",
+ "num-integer",
+ "num-traits",
+ "serde",
 ]
 
 [[package]]
@@ -722,6 +774,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "quick-xml"
+version = "0.36.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f7649a7b4df05aed9ea7ec6f628c67c9953a43869b8bc50929569b2999d443fe"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -856,6 +917,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
+name = "ryu"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
+
+[[package]]
 name = "sec1"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -912,6 +979,19 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "serde_yaml"
+version = "0.9.34+deprecated"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a8b1a1a2ebf674015cc02edccce75287f1a0130d394307b36743c2f5d504b47"
+dependencies = [
+ "indexmap",
+ "itoa",
+ "ryu",
+ "serde",
+ "unsafe-libyaml",
 ]
 
 [[package]]
@@ -1045,6 +1125,12 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unsafe-libyaml"
+version = "0.2.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "673aac59facbab8a9007c7f6108d11f63b603f7cabff99fabf650fea5c32b861"
 
 [[package]]
 name = "version_check"
