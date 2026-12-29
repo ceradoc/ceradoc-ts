@@ -12,7 +12,7 @@ name = "ceradoc"
 crate-type = ["cdylib"]
 
 [dependencies]
-ceradoc-core = { package = "ceradoc", git = "https://github.com/ceradoc/ceradoc-rs", rev = "0f37bb6091c2eaf290e2c4315745f436982dd023" }
+ceradoc-core = { package = "ceradoc", git = "https://github.com/ceradoc/ceradoc-rs", rev = "f6ef2283989afa688e8ee8e6272b289f7b15a258" }
 serde_json = "1.0"
 wasm-bindgen = "0.2"
 
