@@ -31,10 +31,14 @@ jobs:
         run: node examples/parity-node.mjs
       - name: Sealed-vector lane parity (Selagraph, LaTeX, reStructuredText, CHAM)
         run: node examples/lane-parity-node.mjs
+      - name: Cross-runtime conformance replay (every native lane)
+        run: node examples/conformance-node.mjs
       - name: OSCAL serializer parity
         run: node examples/oscal-parity-node.mjs
       - name: HTML and Mirror lane parity
         run: node examples/html-mirror-node.mjs
+      - name: Custom wasm init (compiled module, raw bytes, wrapped)
+        run: node examples/wasm-init-node.mjs
       - name: Batch conversion fixture (convertMany)
         run: node examples/batch-node.mjs
       - name: Semantic diff fixture (diffCore)

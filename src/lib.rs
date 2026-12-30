@@ -414,6 +414,55 @@
         ceradoc_core::html::core_to_html(&core)
     }
 
+    /// AsciiDoc -> HTML bytes-in/bytes-out conversion through the shared
+    /// engine and the moxml HTML serializer.
+    #[wasm_bindgen(js_name = convertAsciidocToHtml)]
+    pub fn convert_asciidoc_to_html(artifact_json: &str, input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(artifact_json)?;
+        engine.convert_asciidoc_to_html(input)
+    }
+
+    /// Markdown -> HTML bytes-in/bytes-out conversion through the shared
+    /// engine and the moxml HTML serializer.
+    #[wasm_bindgen(js_name = convertMarkdownToHtml)]
+    pub fn convert_markdown_to_html(input: &str) -> Result<String, String> {
+        let format_model = ceradoc_core::parse_markdown(input)?;
+        let core = ceradoc_core::md_to_core(&format_model)?;
+        ceradoc_core::html::core_to_html(&core)
+    }
+
+    /// Selagraph -> HTML bytes-in/bytes-out conversion through the shared
+    /// engine and the moxml HTML serializer.
+    #[wasm_bindgen(js_name = convertSelagraphToHtml)]
+    pub fn convert_selagraph_to_html(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(SELAGRAPH_ARTIFACT)?;
+        engine.convert_selagraph_to_html(input)
+    }
+
+    /// LaTeX -> HTML bytes-in/bytes-out conversion through the shared engine
+    /// and the moxml HTML serializer.
+    #[wasm_bindgen(js_name = convertLatexToHtml)]
+    pub fn convert_latex_to_html(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(LATEX_ARTIFACT)?;
+        engine.convert_latex_to_html(input)
+    }
+
+    /// reStructuredText -> HTML bytes-in/bytes-out conversion through the
+    /// shared engine and the moxml HTML serializer.
+    #[wasm_bindgen(js_name = convertRstToHtml)]
+    pub fn convert_rst_to_html(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(RST_ARTIFACT)?;
+        engine.convert_rst_to_html(input)
+    }
+
+    /// CHAM -> HTML bytes-in/bytes-out conversion through the shared engine
+    /// and the moxml HTML serializer.
+    #[wasm_bindgen(js_name = convertChamToHtml)]
+    pub fn convert_cham_to_html(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        engine.convert_cham_to_html(input)
+    }
+
     // ---- Mirror ----
 
     /// Serialize CoreModel hub JSON to the Mirror node wire JSON

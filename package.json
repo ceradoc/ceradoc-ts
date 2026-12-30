@@ -1,11 +1,15 @@
 {
   "name": "ceradoc",
   "version": "0.1.6",
-  "description": "Ceradoc TypeScript/WASM binding: sealed-PARG AsciiDoc/Markdown engine and CoreModel transforms",
+  "description": "Ceradoc TypeScript/WASM binding: sealed-PARG multi-format engine (AsciiDoc, Markdown, Selagraph, LaTeX, reStructuredText, CHAM, HTML) and CoreModel transforms",
   "keywords": [
     "ceradoc",
     "asciidoc",
     "markdown",
+    "selagraph",
+    "latex",
+    "rst",
+    "html",
     "document",
     "conversion",
     "wasm"
@@ -30,6 +34,7 @@
     "parity": "node examples/parity-node.mjs",
     "conformance": "node examples/conformance-node.mjs",
     "html-mirror": "node examples/html-mirror-node.mjs",
+    "wasm-init": "node examples/wasm-init-node.mjs",
     "batch": "node examples/batch-node.mjs",
     "diff": "node examples/diff-node.mjs",
     "lml": "node examples/lml-node.mjs",

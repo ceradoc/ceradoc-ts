@@ -50,6 +50,63 @@ assert.equal(hub.children[0].children[1].type, 'BoldElement');
 const rendered = engine.coreToHtml(hub);
 assert.ok(rendered.includes('<strong>') && rendered.includes('world'));
 
+// Bytes-in/bytes-out HTML conversions (ceradoc-rs#71): every lane converts
+// through its parse -> CoreModel -> HTML route, so the output equals
+// coreToHtml of the lane's hub parse.
+const HTML_CONVERSIONS = [
+  {
+    lane: 'asciidoc',
+    input: '= Title\n\nHello *world*.\n',
+    convert: (text) => engine.convertAsciidocToHtml(text),
+    hub: (text) => engine.parseToCore(text),
+    needle: 'world',
+  },
+  {
+    lane: 'markdown',
+    input: '# Title\n\nHello **world**.\n',
+    convert: (text) => engine.convertMarkdownToHtml(text),
+    hub: (text) => engine.parseMarkdownToCore(text),
+    needle: 'world',
+  },
+  {
+    lane: 'selagraph',
+    input: '= Title\n\nHello world.\n',
+    convert: (text) => engine.convertSelagraphToHtml(text),
+    hub: (text) => engine.parseSelagraphToCore(text),
+    needle: 'Hello world',
+  },
+  {
+    lane: 'latex',
+    input: '\\documentclass{article}\n\\begin{document}\n\nHello world.\n\\end{document}\n',
+    convert: (text) => engine.convertLatexToHtml(text),
+    hub: (text) => engine.parseLatexToCore(text),
+    needle: 'Hello world',
+  },
+  {
+    lane: 'rst',
+    input: 'Title\n=====\n\nHello world.\n',
+    convert: (text) => engine.convertRstToHtml(text),
+    hub: (text) => engine.parseRstToCore(text),
+    needle: 'Hello world',
+  },
+  {
+    lane: 'cham',
+    input: 'Just text\n',
+    convert: (text) => engine.convertChamToHtml(text),
+    hub: (text) => engine.parseChamToCore(text),
+    needle: 'Just text',
+  },
+];
+for (const { lane, input, convert, hub: parseHub, needle } of HTML_CONVERSIONS) {
+  const converted = convert(input);
+  assert.equal(
+    converted,
+    engine.coreToHtml(parseHub(input)),
+    `${lane} -> html should equal coreToHtml of its hub parse`,
+  );
+  assert.ok(converted.includes(needle), `${lane} -> html should include ${needle}: ${converted}`);
+}
+
 // Mirror: serializer-side only, over any hub CoreModel.
 const adocHub = engine.parseToCore('Some *bold* text.\n');
 const mirror = engine.coreToMirror(adocHub);
@@ -83,5 +140,6 @@ for (const [format, parseHub] of Object.entries(HUB_PARSERS)) {
 }
 
 console.log(
-  `html/mirror lane parity OK (${htmlChecked} html hub, ${mirrorChecked} mirror sealed vectors replayed)`
+  `html/mirror lane parity OK (${htmlChecked} html hub, ${mirrorChecked} mirror sealed vectors replayed, ` +
+    `${HTML_CONVERSIONS.length} lane -> html conversions)`
 );
