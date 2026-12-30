@@ -45,6 +45,12 @@ import init, {
   coreToDocx as wasmCoreToDocx,
   parseHtmlToCore as wasmParseHtmlToCore,
   coreToHtml as wasmCoreToHtml,
+  convertAsciidocToHtml as wasmConvertAsciidocToHtml,
+  convertMarkdownToHtml as wasmConvertMarkdownToHtml,
+  convertSelagraphToHtml as wasmConvertSelagraphToHtml,
+  convertLatexToHtml as wasmConvertLatexToHtml,
+  convertRstToHtml as wasmConvertRstToHtml,
+  convertChamToHtml as wasmConvertChamToHtml,
   coreToMirror as wasmCoreToMirror,
   serializeCoreToAdoc as wasmSerializeCoreToAdoc,
   serializeCoreToAsciidoc as wasmSerializeCoreToAsciidoc,
@@ -68,7 +74,15 @@ import init, {
   conformanceCanonical as wasmConformanceCanonical,
 } from '../pkg/ceradoc.js';
 import type { InitInput } from '../pkg/ceradoc.js';
-import type { AdocModel, CoreModel, MdModel } from './models_gen.d';
+import type {
+  AdocModel,
+  ChamModel,
+  CoreModel,
+  LatexModel,
+  MdModel,
+  RstModel,
+  SelagraphModel,
+} from './models_gen.d';
 
 /** Optional override for loading `ceradoc_bg.wasm` (browser URL, bytes, module). */
 export type WasmInit =
@@ -80,18 +94,17 @@ export type RawTree = unknown;
 
 /**
  * The inflated model tree: wire JSON matching one of the shared model
- * schema layers (AsciiDoc/CoreModel/Markdown format models).
+ * schema layers (AsciiDoc/CoreModel/Markdown/Selagraph/LaTeX/reStructuredText/
+ * CHAM format models).
  */
 export type InflatedTree = AdocModel | CoreModel | MdModel | LaneModel;
 
 /**
- * A format-model document from a lane this build's generated typings do not
- * yet cover (Selagraph, LaTeX, reStructuredText, CHAM). The wire shape is the
- * model schema's, keyed by the same `type` discriminator; only the discriminator
- * is asserted here rather than inventing typings the generator has not
- * produced.
+ * A format-model document from one of the four PARG-backed extra lanes
+ * (Selagraph, LaTeX, reStructuredText, CHAM), typed from the shared model
+ * schema by `ceradoc/codegen/generate_models.rb`.
  */
-export type LaneModel = { type: string } & Record<string, unknown>;
+export type LaneModel = SelagraphModel | LatexModel | RstModel | ChamModel;
 
 /** A Mirror node tree: the ProseMirror-compatible JSON projection of the
  * CoreModel hub (`coreToMirror`). Serializer-side only — there is no Mirror
@@ -335,7 +348,7 @@ export interface CeradocEngine {
   /** Batch conversion: one result per request, in request order (#47). */
   convertMany(requests: ConvertRequest[]): ConvertResult[];
   /** Parse Selagraph input into the Selagraph format model. */
-  parseSelagraph(input: string): LaneModel;
+  parseSelagraph(input: string): SelagraphModel;
   /** Parse Selagraph input into the CoreModel hub. */
   parseSelagraphToCore(input: string): CoreModel;
   /** Serialize a CoreModel hub to Selagraph text. */
@@ -345,7 +358,7 @@ export interface CeradocEngine {
   /** Selagraph -> AsciiDoc bytes-in/bytes-out conversion. */
   convertSelagraphToAsciidoc(input: string): string;
   /** Parse LaTeX input into the LaTeX format model. */
-  parseLatex(input: string): LaneModel;
+  parseLatex(input: string): LatexModel;
   /** Parse LaTeX input into the CoreModel hub. */
   parseLatexToCore(input: string): CoreModel;
   /** Serialize a CoreModel hub to LaTeX text. */
@@ -355,7 +368,7 @@ export interface CeradocEngine {
   /** LaTeX -> AsciiDoc bytes-in/bytes-out conversion. */
   convertLatexToAsciidoc(input: string): string;
   /** Parse reStructuredText input into the RST format model. */
-  parseRst(input: string): LaneModel;
+  parseRst(input: string): RstModel;
   /** Parse reStructuredText input into the CoreModel hub. */
   parseRstToCore(input: string): CoreModel;
   /** Serialize a CoreModel hub to reStructuredText text. */
@@ -365,15 +378,15 @@ export interface CeradocEngine {
   /** reStructuredText -> AsciiDoc bytes-in/bytes-out conversion. */
   convertRstToAsciidoc(input: string): string;
   /** Parse CHAM input into the CHAM format model. */
-  parseCham(input: string): LaneModel;
+  parseCham(input: string): ChamModel;
   /** Parse CHAM input into the CoreModel hub. */
   parseChamToCore(input: string): CoreModel;
   /** Transform a CHAM format model to the CoreModel hub. */
-  chamToCore(formatModel: ModelInput<LaneModel>): CoreModel;
+  chamToCore(formatModel: ModelInput<ChamModel>): CoreModel;
   /** Transform a CoreModel hub to the CHAM format model. */
-  chamFromCore(core: ModelInput<CoreModel>): LaneModel;
+  chamFromCore(core: ModelInput<CoreModel>): ChamModel;
   /** Serialize a CHAM format model to CHAM text. */
-  serializeChamModel(formatModel: ModelInput<LaneModel>): string;
+  serializeChamModel(formatModel: ModelInput<ChamModel>): string;
   /** Serialize a CoreModel hub to CHAM text. */
   serializeCoreToCham(core: ModelInput<CoreModel>): string;
   /** Parse CHAM input and serialize back to CHAM text. */
@@ -397,6 +410,18 @@ export interface CeradocEngine {
   parseHtmlToCore(input: string): CoreModel;
   /** Serialize a CoreModel hub to HTML (moxml/leptris). */
   coreToHtml(core: ModelInput<CoreModel>): string;
+  /** AsciiDoc -> HTML bytes-in/bytes-out conversion (moxml/leptris). */
+  convertAsciidocToHtml(input: string): string;
+  /** Markdown -> HTML bytes-in/bytes-out conversion (moxml/leptris). */
+  convertMarkdownToHtml(input: string): string;
+  /** Selagraph -> HTML bytes-in/bytes-out conversion (moxml/leptris). */
+  convertSelagraphToHtml(input: string): string;
+  /** LaTeX -> HTML bytes-in/bytes-out conversion (moxml/leptris). */
+  convertLatexToHtml(input: string): string;
+  /** reStructuredText -> HTML bytes-in/bytes-out conversion (moxml/leptris). */
+  convertRstToHtml(input: string): string;
+  /** CHAM -> HTML bytes-in/bytes-out conversion (moxml/leptris). */
+  convertChamToHtml(input: string): string;
   /** Serialize a CoreModel hub to the Mirror node JSON (ProseMirror-compatible;
    * serializer-side only). */
   coreToMirror(core: ModelInput<CoreModel>): MirrorModel;
@@ -476,12 +501,27 @@ async function loadNodeWasm(): Promise<Uint8Array> {
  * Node it is read from the installed package's `pkg/` directory. Pass
  * `wasmInit` to supply a custom URL, bytes, or compiled module.
  */
+/** Wrap a custom wasm handle in the `{ module_or_path }` form wasm-bindgen's
+ * `init` expects (passing an `InitInput` directly is deprecated there). */
+function toWasmInitArg(
+  wasmInit: WasmInit,
+): { module_or_path: InitInput | Promise<InitInput> } {
+  if (
+    typeof wasmInit === 'object' &&
+    wasmInit !== null &&
+    'module_or_path' in wasmInit
+  ) {
+    return wasmInit;
+  }
+  return { module_or_path: wasmInit };
+}
+
 export async function initCeradoc(
   artifactJson?: string,
   wasmInit?: WasmInit,
 ): Promise<CeradocEngine> {
   if (wasmInit !== undefined) {
-    await init(wasmInit);
+    await init(toWasmInitArg(wasmInit));
   } else if (isNodeRuntime()) {
     await init({ module_or_path: await loadNodeWasm() });
   } else {
@@ -535,8 +575,8 @@ export async function initCeradoc(
     convertMarkdownToAsciidoc(input: string): string {
       return wasmConvertMarkdownToAsciidoc(input);
     },
-    parseSelagraph(input: string): LaneModel {
-      return parseModel<LaneModel>(wasmParseSelagraph(input));
+    parseSelagraph(input: string): SelagraphModel {
+      return parseModel<SelagraphModel>(wasmParseSelagraph(input));
     },
     parseSelagraphToCore(input: string): CoreModel {
       return parseModel<CoreModel>(wasmParseSelagraphToCore(input));
@@ -550,8 +590,8 @@ export async function initCeradoc(
     convertSelagraphToAsciidoc(input: string): string {
       return wasmConvertSelagraphToAsciidoc(input);
     },
-    parseLatex(input: string): LaneModel {
-      return parseModel<LaneModel>(wasmParseLatex(input));
+    parseLatex(input: string): LatexModel {
+      return parseModel<LatexModel>(wasmParseLatex(input));
     },
     parseLatexToCore(input: string): CoreModel {
       return parseModel<CoreModel>(wasmParseLatexToCore(input));
@@ -565,8 +605,8 @@ export async function initCeradoc(
     convertLatexToAsciidoc(input: string): string {
       return wasmConvertLatexToAsciidoc(input);
     },
-    parseRst(input: string): LaneModel {
-      return parseModel<LaneModel>(wasmParseRst(input));
+    parseRst(input: string): RstModel {
+      return parseModel<RstModel>(wasmParseRst(input));
     },
     parseRstToCore(input: string): CoreModel {
       return parseModel<CoreModel>(wasmParseRstToCore(input));
@@ -580,19 +620,19 @@ export async function initCeradoc(
     convertRstToAsciidoc(input: string): string {
       return wasmConvertRstToAsciidoc(input);
     },
-    parseCham(input: string): LaneModel {
-      return parseModel<LaneModel>(wasmParseCham(input));
+    parseCham(input: string): ChamModel {
+      return parseModel<ChamModel>(wasmParseCham(input));
     },
     parseChamToCore(input: string): CoreModel {
       return parseModel<CoreModel>(wasmParseChamToCore(input));
     },
-    chamToCore(formatModel: ModelInput<LaneModel>): CoreModel {
+    chamToCore(formatModel: ModelInput<ChamModel>): CoreModel {
       return parseModel<CoreModel>(wasmChamToCore(asJson(formatModel)));
     },
-    chamFromCore(core: ModelInput<CoreModel>): LaneModel {
-      return parseModel<LaneModel>(wasmChamFromCore(asJson(core)));
+    chamFromCore(core: ModelInput<CoreModel>): ChamModel {
+      return parseModel<ChamModel>(wasmChamFromCore(asJson(core)));
     },
-    serializeChamModel(formatModel: ModelInput<LaneModel>): string {
+    serializeChamModel(formatModel: ModelInput<ChamModel>): string {
       return wasmSerializeChamModel(asJson(formatModel));
     },
     serializeCoreToCham(core: ModelInput<CoreModel>): string {
@@ -632,6 +672,24 @@ export async function initCeradoc(
     },
     coreToHtml(core: ModelInput<CoreModel>): string {
       return wasmCoreToHtml(asJson(core));
+    },
+    convertAsciidocToHtml(input: string): string {
+      return wasmConvertAsciidocToHtml(artifact, input);
+    },
+    convertMarkdownToHtml(input: string): string {
+      return wasmConvertMarkdownToHtml(input);
+    },
+    convertSelagraphToHtml(input: string): string {
+      return wasmConvertSelagraphToHtml(input);
+    },
+    convertLatexToHtml(input: string): string {
+      return wasmConvertLatexToHtml(input);
+    },
+    convertRstToHtml(input: string): string {
+      return wasmConvertRstToHtml(input);
+    },
+    convertChamToHtml(input: string): string {
+      return wasmConvertChamToHtml(input);
     },
     coreToMirror(core: ModelInput<CoreModel>): MirrorModel {
       return parseModel<MirrorModel>(wasmCoreToMirror(asJson(core)));

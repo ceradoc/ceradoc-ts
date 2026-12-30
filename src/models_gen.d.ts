@@ -8,8 +8,8 @@ export interface CoreAbbreviation {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   term?: string | null;
   definition?: string | null;
 }
@@ -19,15 +19,15 @@ export interface CoreAbstractBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreAnnotationBlock {
@@ -35,17 +35,34 @@ export interface CoreAnnotationBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
   annotation_type?: string | null;
   annotation_label?: string | null;
+}
+
+export interface CoreAnnotationMarker {
+  type: "AnnotationMarker";
+  id?: number | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  section_index?: number | null;
+  block_index?: number | null;
+  block_index_in_section?: number | null;
+  offset?: number | null;
+  length?: number | null;
+  text?: string | null;
+  line?: number | null;
+  column?: number | null;
 }
 
 export interface CoreAnnotationParam {
@@ -53,8 +70,8 @@ export interface CoreAnnotationParam {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   key?: string | null;
   value?: string | null;
 }
@@ -64,13 +81,14 @@ export interface CoreAnnotationSpan {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   section_name?: string | null;
   target?: string | null;
   kind?: string | null;
   marker_id?: number | null;
-  params: AnnotationParam[] | null;
+  params: CoreAnnotationParam[] | null;
+  extra_params: CoreAnnotationParam[] | null;
   headword?: string | null;
   value?: string | null;
   contributor?: string | null;
@@ -81,6 +99,22 @@ export interface CoreAnnotationSpan {
   era_year?: number | null;
   iso?: number | null;
   nature?: string | null;
+  line?: number | null;
+  column?: number | null;
+}
+
+export interface CoreAnnotationTextSection {
+  type: "AnnotationTextSection";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  level?: string | null;
+  label?: string | null;
+  index?: number | null;
+  start_block?: number | null;
+  end_block?: number | null;
 }
 
 export interface CoreBibliography {
@@ -88,10 +122,11 @@ export interface CoreBibliography {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  children: CoreModel[] | null;
   level?: number | null;
-  entries: BibliographyEntry[] | null;
+  entries: CoreBibliographyEntry[] | null;
 }
 
 export interface CoreBibliographyEntry {
@@ -99,8 +134,9 @@ export interface CoreBibliographyEntry {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  children: CoreModel[] | null;
   anchor_name?: string | null;
   document_id?: string | null;
   ref_text?: string | null;
@@ -112,15 +148,15 @@ export interface CoreBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreBoldElement {
@@ -128,8 +164,8 @@ export interface CoreBoldElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -144,45 +180,19 @@ export interface CoreCallout {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   index?: number | null;
   content?: string | null;
 }
 
-export interface CoreCommentBlock {
-  type: "CommentBlock";
+export interface CoreCitationElement {
+  type: "CitationElement";
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
-  children: CoreModel[] | null;
-  block_semantic_type?: string | null;
-  delimiter_type?: string | null;
-  content?: string | null;
-  lines: string[] | null;
-  language?: string | null;
-  callouts: Callout[] | null;
-}
-
-export interface CoreCommentLine {
-  type: "CommentLine";
-  id?: string | null;
-  title?: string | null;
-  source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
-  text?: string | null;
-}
-
-export interface CoreCrossReferenceElement {
-  type: "CrossReferenceElement";
-  id?: string | null;
-  title?: string | null;
-  source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -191,7 +201,54 @@ export interface CoreCrossReferenceElement {
   stem_type?: string | null;
   constraint?: string | null;
   edges: unknown[] | null;
-  reference_args: ReferenceArg[] | null;
+  keys: string[] | null;
+  locator?: string | null;
+  prefix?: string | null;
+  suffix?: string | null;
+}
+
+export interface CoreCommentBlock {
+  type: "CommentBlock";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  children: CoreModel[] | null;
+  block_semantic_type?: string | null;
+  delimiter_type?: string | null;
+  content?: string | null;
+  lines: string[] | null;
+  language?: string | null;
+  callouts: CoreCallout[] | null;
+}
+
+export interface CoreCommentLine {
+  type: "CommentLine";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  text?: string | null;
+}
+
+export interface CoreCrossReferenceElement {
+  type: "CrossReferenceElement";
+  id?: string | null;
+  title?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  children: CoreModel[] | null;
+  format_type?: string | null;
+  content?: string | null;
+  nested_elements: CoreModel[] | null;
+  target?: string | null;
+  stem_type?: string | null;
+  constraint?: string | null;
+  edges: unknown[] | null;
+  reference_args: CoreReferenceArg[] | null;
 }
 
 export interface CoreDefinitionItem {
@@ -199,8 +256,8 @@ export interface CoreDefinitionItem {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   term?: string | null;
   terms: string[] | null;
   definitions: string[] | null;
@@ -213,9 +270,9 @@ export interface CoreDefinitionList {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
-  items: DefinitionItem[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  items: CoreDefinitionItem[] | null;
 }
 
 export interface CoreDocumentElement {
@@ -223,13 +280,15 @@ export interface CoreDocumentElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   level?: number | null;
   content?: string | null;
   children: CoreModel[] | null;
-  attributes?: Metadata | null;
-  annotations: AnnotationSpan[] | null;
+  attributes?: CoreMetadata | null;
+  annotations: CoreAnnotationSpan[] | null;
+  annotation_markers: CoreAnnotationMarker[] | null;
+  annotation_text_sections: CoreAnnotationTextSection[] | null;
 }
 
 export interface CoreElementAttribute {
@@ -246,10 +305,10 @@ export interface CoreEmbed {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   target?: string | null;
-  options?: IncludeOptions | null;
+  options?: CoreIncludeOptions | null;
   raw_options?: string | null;
   line_break?: string | null;
   edges: unknown[] | null;
@@ -260,19 +319,19 @@ export interface CoreEmbeddedContent {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
   source?: string | null;
   fragment?: string | null;
   format?: string | null;
-  options?: IncludeOptions | null;
+  options?: CoreIncludeOptions | null;
   raw_options?: string | null;
 }
 
@@ -281,15 +340,15 @@ export interface CoreExampleBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreFootnote {
@@ -297,8 +356,8 @@ export interface CoreFootnote {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   content?: string | null;
   inline_content: string[] | null;
   backlink?: boolean | null;
@@ -309,8 +368,8 @@ export interface CoreFootnoteElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -326,8 +385,8 @@ export interface CoreFootnoteReference {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
 }
 
 export interface CoreFrontmatterBlock {
@@ -335,15 +394,15 @@ export interface CoreFrontmatterBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
   schema?: string | null;
   entries: unknown[] | null;
 }
@@ -353,8 +412,8 @@ export interface CoreFrontmatterEntry {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   key?: string | null;
   value?: unknown | null;
 }
@@ -364,8 +423,8 @@ export interface CoreFrontmatterValue {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   value_type?: string | null;
   string_value?: string | null;
   integer_value?: number | null;
@@ -384,8 +443,8 @@ export interface CoreHardLineBreakElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -400,12 +459,13 @@ export interface CoreHeaderElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   level?: number | null;
   content?: string | null;
   children: CoreModel[] | null;
-  attributes?: Metadata | null;
+  attributes?: CoreMetadata | null;
+  title_children: CoreModel[] | null;
 }
 
 export interface CoreHighlightElement {
@@ -413,8 +473,8 @@ export interface CoreHighlightElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -429,15 +489,15 @@ export interface CoreHorizontalRuleBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreImage {
@@ -445,8 +505,8 @@ export interface CoreImage {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   src?: string | null;
   alt?: string | null;
   caption?: string | null;
@@ -464,10 +524,10 @@ export interface CoreInclude {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   target?: string | null;
-  options?: IncludeOptions | null;
+  options?: CoreIncludeOptions | null;
   raw_options?: string | null;
   line_break?: string | null;
   edges: unknown[] | null;
@@ -478,8 +538,8 @@ export interface CoreIncludeLevelOffset {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   mode?: string | null;
   delta?: number | null;
 }
@@ -489,13 +549,13 @@ export interface CoreIncludeOptions {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   tags: string[] | null;
   tags_wildcard?: boolean | null;
   tags_inverted?: boolean | null;
   lines_spec?: string | null;
-  leveloffset?: IncludeLevelOffset | null;
+  leveloffset?: CoreIncludeLevelOffset | null;
   indent?: number | null;
   file_encoding?: string | null;
 }
@@ -505,8 +565,8 @@ export interface CoreInlineElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -521,8 +581,8 @@ export interface CoreItalicElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -537,8 +597,8 @@ export interface CoreLineBreakElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -553,8 +613,8 @@ export interface CoreLinkElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -570,12 +630,12 @@ export interface CoreListBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   marker_type?: string | null;
   marker_level?: number | null;
   start?: number | null;
-  items: ListItem[] | null;
+  items: CoreListItem[] | null;
 }
 
 export interface CoreListItem {
@@ -583,8 +643,8 @@ export interface CoreListItem {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   marker?: string | null;
   content?: string | null;
@@ -596,15 +656,15 @@ export interface CoreListingBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreLiteralBlock {
@@ -612,15 +672,15 @@ export interface CoreLiteralBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreMetadata {
@@ -628,8 +688,8 @@ export interface CoreMetadata {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  entries: CoreMetadataEntry[] | null;
 }
 
 export interface CoreMetadataEntry {
@@ -637,7 +697,7 @@ export interface CoreMetadataEntry {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
+  element_attributes: CoreElementAttribute[] | null;
   key?: string | null;
   value?: string | null;
 }
@@ -647,8 +707,8 @@ export interface CoreMonospaceElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -663,15 +723,15 @@ export interface CoreOpenBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreOutputArtifact {
@@ -679,11 +739,11 @@ export interface CoreOutputArtifact {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   output_key?: string | null;
-  frontmatter_block?: FrontmatterBlock | null;
-  core_document?: DocumentElement | null;
+  frontmatter_block?: CoreFrontmatterBlock | null;
+  core_document?: CoreDocumentElement | null;
 }
 
 export interface CoreParagraphBlock {
@@ -691,15 +751,15 @@ export interface CoreParagraphBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CorePartintroBlock {
@@ -707,15 +767,15 @@ export interface CorePartintroBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CorePassBlock {
@@ -723,15 +783,15 @@ export interface CorePassBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CorePreambleElement {
@@ -739,12 +799,12 @@ export interface CorePreambleElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   level?: number | null;
   content?: string | null;
   children: CoreModel[] | null;
-  attributes?: Metadata | null;
+  attributes?: CoreMetadata | null;
 }
 
 export interface CoreQuoteBlock {
@@ -752,15 +812,15 @@ export interface CoreQuoteBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
   attribution?: string | null;
 }
 
@@ -769,8 +829,8 @@ export interface CoreRawInlineElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -785,8 +845,8 @@ export interface CoreReferenceArg {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   name?: string | null;
   value?: string | null;
 }
@@ -796,15 +856,15 @@ export interface CoreReviewerBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
   annotation_type?: string | null;
   annotation_label?: string | null;
 }
@@ -814,13 +874,14 @@ export interface CoreSectionElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   level?: number | null;
   content?: string | null;
   children: CoreModel[] | null;
-  attributes?: Metadata | null;
+  attributes?: CoreMetadata | null;
   lang?: string | null;
+  title_children: CoreModel[] | null;
 }
 
 export interface CoreSidebarBlock {
@@ -828,15 +889,15 @@ export interface CoreSidebarBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreSourceBlock {
@@ -844,15 +905,15 @@ export interface CoreSourceBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreSpanElement {
@@ -860,8 +921,8 @@ export interface CoreSpanElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -876,15 +937,15 @@ export interface CoreStemBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
 }
 
 export interface CoreStemElement {
@@ -892,8 +953,8 @@ export interface CoreStemElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -908,8 +969,8 @@ export interface CoreStrikethroughElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -924,12 +985,12 @@ export interface CoreStructuralElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   level?: number | null;
   content?: string | null;
   children: CoreModel[] | null;
-  attributes?: Metadata | null;
+  attributes?: CoreMetadata | null;
 }
 
 export interface CoreSubscriptElement {
@@ -937,8 +998,8 @@ export interface CoreSubscriptElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -953,8 +1014,8 @@ export interface CoreSuperscriptElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -969,9 +1030,9 @@ export interface CoreTable {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
-  rows: TableRow[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  rows: CoreTableRow[] | null;
   grid?: string | null;
   width?: string | null;
   cols: string[] | null;
@@ -982,8 +1043,8 @@ export interface CoreTableCell {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   content?: string | null;
   alignment?: string | null;
@@ -999,9 +1060,9 @@ export interface CoreTableRow {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
-  cells: TableCell[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  cells: CoreTableCell[] | null;
   header?: boolean | null;
 }
 
@@ -1010,13 +1071,14 @@ export interface CoreTerm {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   text?: string | null;
   term_type?: string | null;
   lang?: string | null;
   definition?: string | null;
   source?: string | null;
+  children: CoreModel[] | null;
 }
 
 export interface CoreTermElement {
@@ -1024,8 +1086,8 @@ export interface CoreTermElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -1040,8 +1102,8 @@ export interface CoreTextContent {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   text?: string | null;
 }
 
@@ -1050,8 +1112,8 @@ export interface CoreTextElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -1066,8 +1128,8 @@ export interface CoreToc {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   entries: CoreModel[] | null;
   min_level?: number | null;
   max_level?: number | null;
@@ -1080,8 +1142,8 @@ export interface CoreTocEntry {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   level?: number | null;
   number?: string | null;
   children: CoreModel[] | null;
@@ -1092,8 +1154,8 @@ export interface CoreUnderlineElement {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   format_type?: string | null;
   content?: string | null;
@@ -1108,15 +1170,15 @@ export interface CoreVerseBlock {
   id?: string | null;
   title?: string | null;
   source_line?: number | null;
-  element_attributes: ElementAttribute[] | null;
-  metadata_entries: MetadataEntry[] | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
   children: CoreModel[] | null;
   block_semantic_type?: string | null;
   delimiter_type?: string | null;
   content?: string | null;
   lines: string[] | null;
   language?: string | null;
-  callouts: Callout[] | null;
+  callouts: CoreCallout[] | null;
   attribution?: string | null;
 }
 
@@ -1126,13 +1188,16 @@ export type CoreModel =
   | CoreAbbreviation
   | CoreAbstractBlock
   | CoreAnnotationBlock
+  | CoreAnnotationMarker
   | CoreAnnotationParam
   | CoreAnnotationSpan
+  | CoreAnnotationTextSection
   | CoreBibliography
   | CoreBibliographyEntry
   | CoreBlock
   | CoreBoldElement
   | CoreCallout
+  | CoreCitationElement
   | CoreCommentBlock
   | CoreCommentLine
   | CoreCrossReferenceElement
@@ -1231,10 +1296,10 @@ export interface AdocAttributeList {
   model: "AttributeList";
   id?: string | null;
   source_line?: number | null;
-  positional: AttributeListAttribute[] | null;
-  named: NamedAttribute[] | null;
-  rejected_positional: RejectedPositionalAttribute[] | null;
-  rejected_named: NamedAttribute[] | null;
+  positional: AdocAttributeListAttribute[] | null;
+  named: AdocNamedAttribute[] | null;
+  rejected_positional: AdocRejectedPositionalAttribute[] | null;
+  rejected_named: AdocNamedAttribute[] | null;
 }
 
 export interface AdocAttributeListAttribute {
@@ -1251,7 +1316,7 @@ export interface AdocAudio {
   anchor?: string | null;
   title?: string | null;
   src?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   line_break?: string | null;
 }
 
@@ -1271,7 +1336,8 @@ export interface AdocBibliography {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  entries: BibliographyEntry[] | null;
+  content: AdocScalarOrModel[] | null;
+  entries: AdocBibliographyEntry[] | null;
 }
 
 export interface AdocBibliographyEntry {
@@ -1281,6 +1347,7 @@ export interface AdocBibliographyEntry {
   anchor_name?: string | null;
   document_id?: string | null;
   ref_text?: string | null;
+  content: AdocScalarOrModel[] | null;
   line_break?: string | null;
 }
 
@@ -1290,7 +1357,7 @@ export interface AdocBlockCore {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1305,7 +1372,7 @@ export interface AdocBlockExample {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1320,7 +1387,7 @@ export interface AdocBlockListing {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1335,7 +1402,7 @@ export interface AdocBlockLiteral {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1350,7 +1417,7 @@ export interface AdocBlockOpen {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1365,7 +1432,7 @@ export interface AdocBlockPass {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1380,7 +1447,7 @@ export interface AdocBlockQuote {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1395,7 +1462,7 @@ export interface AdocBlockReviewerComment {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1410,7 +1477,7 @@ export interface AdocBlockSide {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1425,7 +1492,7 @@ export interface AdocBlockSourceCode {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   lines: AdocScalarOrModel[] | null;
   delimiter?: string | null;
   delimiter_char?: string | null;
@@ -1466,8 +1533,8 @@ export interface AdocDocument {
   model: "Document";
   id?: string | null;
   source_line?: number | null;
-  document_attributes?: DocumentAttributes | null;
-  header?: Header | null;
+  document_attributes?: AdocDocumentAttributes | null;
+  header?: AdocHeader | null;
   sections: AdocModel[] | null;
   frontmatter?: string | null;
 }
@@ -1476,7 +1543,7 @@ export interface AdocDocumentAttributes {
   model: "DocumentAttributes";
   id?: string | null;
   source_line?: number | null;
-  data: Attribute[] | null;
+  data: AdocAttribute[] | null;
 }
 
 export interface AdocEmbed {
@@ -1484,7 +1551,7 @@ export interface AdocEmbed {
   id?: string | null;
   source_line?: number | null;
   path?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   line_break?: string | null;
 }
 
@@ -1500,9 +1567,9 @@ export interface AdocHeader {
   id?: string | null;
   source_line?: number | null;
   anchor?: string | null;
-  title?: Title | null;
-  author?: Author | null;
-  revision?: Revision | null;
+  title?: AdocTitle | null;
+  author?: AdocAuthor | null;
+  revision?: AdocRevision | null;
 }
 
 export interface AdocHighlight {
@@ -1556,10 +1623,10 @@ export interface AdocImageCoreAttributeList {
   model: "Image::Core::AttributeList";
   id?: string | null;
   source_line?: number | null;
-  positional: AttributeListAttribute[] | null;
-  named: NamedAttribute[] | null;
-  rejected_positional: RejectedPositionalAttribute[] | null;
-  rejected_named: NamedAttribute[] | null;
+  positional: AdocAttributeListAttribute[] | null;
+  named: AdocNamedAttribute[] | null;
+  rejected_positional: AdocRejectedPositionalAttribute[] | null;
+  rejected_named: AdocNamedAttribute[] | null;
 }
 
 export interface AdocImageInlineImage {
@@ -1586,7 +1653,7 @@ export interface AdocInclude {
   id?: string | null;
   source_line?: number | null;
   path?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   line_break?: string | null;
 }
 
@@ -1615,6 +1682,16 @@ export interface AdocInlineBold {
   source_line?: number | null;
   content?: unknown | null;
   unconstrained?: boolean | null;
+}
+
+export interface AdocInlineCitation {
+  model: "Inline::Citation";
+  id?: string | null;
+  source_line?: number | null;
+  keys: string[] | null;
+  locator?: string | null;
+  prefix?: string | null;
+  suffix?: string | null;
 }
 
 export interface AdocInlineCrossReference {
@@ -1673,6 +1750,15 @@ export interface AdocInlineLink {
   right_constrain?: boolean | null;
 }
 
+export interface AdocInlineMacro {
+  model: "Inline::Macro";
+  id?: string | null;
+  source_line?: number | null;
+  name?: string | null;
+  target?: string | null;
+  text?: string | null;
+}
+
 export interface AdocInlineMonospace {
   model: "Inline::Monospace";
   id?: string | null;
@@ -1709,7 +1795,7 @@ export interface AdocInlineSpan {
   source_line?: number | null;
   text?: string | null;
   role?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   unconstrained?: boolean | null;
 }
 
@@ -1764,7 +1850,7 @@ export interface AdocListBase {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
 }
 
 export interface AdocListCore {
@@ -1773,9 +1859,9 @@ export interface AdocListCore {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
   prefix?: string | null;
-  items: ListItem[] | null;
+  items: AdocListItem[] | null;
   ol_count?: number | null;
   marker?: string | null;
 }
@@ -1786,7 +1872,7 @@ export interface AdocListDefinition {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
   items: AdocModel[] | null;
   delimiter?: string | null;
 }
@@ -1797,7 +1883,7 @@ export interface AdocListDefinitionItem {
   source_line?: number | null;
   anchor?: string | null;
   terms: string[] | null;
-  contents: TextElement[] | null;
+  contents: AdocTextElement[] | null;
   delimiter?: string | null;
   attached: AdocModel[] | null;
   nested: AdocModel[] | null;
@@ -1822,7 +1908,7 @@ export interface AdocListNestable {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
 }
 
 export interface AdocListOrdered {
@@ -1831,9 +1917,9 @@ export interface AdocListOrdered {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
   prefix?: string | null;
-  items: ListItem[] | null;
+  items: AdocListItem[] | null;
   ol_count?: number | null;
   marker?: string | null;
 }
@@ -1844,9 +1930,9 @@ export interface AdocListUnordered {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
   prefix?: string | null;
-  items: ListItem[] | null;
+  items: AdocListItem[] | null;
   ol_count?: number | null;
   marker?: string | null;
 }
@@ -1866,7 +1952,7 @@ export interface AdocParagraph {
   anchor?: string | null;
   content: AdocScalarOrModel[] | null;
   title?: string | null;
-  attributes?: AttributeList | null;
+  attributes?: AdocAttributeList | null;
   tdsinglepara?: boolean | null;
   trailing_newlines?: string | null;
 }
@@ -1905,11 +1991,11 @@ export interface AdocSection {
   source_line?: number | null;
   anchor?: string | null;
   content?: string | null;
-  title?: Title | null;
-  attrs: NamedAttribute[] | null;
+  title?: AdocTitle | null;
+  attrs: AdocNamedAttribute[] | null;
   contents: AdocModel[] | null;
-  sections: Section[] | null;
-  attribute_list?: AttributeList | null;
+  sections: AdocSection[] | null;
+  attribute_list?: AdocAttributeList | null;
 }
 
 export interface AdocTable {
@@ -1918,9 +2004,9 @@ export interface AdocTable {
   source_line?: number | null;
   anchor?: string | null;
   title?: string | null;
-  rows: TableRow[] | null;
+  rows: AdocTableRow[] | null;
   content?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
 }
 
 export interface AdocTableCell {
@@ -1928,7 +2014,7 @@ export interface AdocTableCell {
   id?: string | null;
   source_line?: number | null;
   anchor?: string | null;
-  content: AdocModel[] | null;
+  content: AdocScalarOrModel[] | null;
   colspan?: number | null;
   rowspan?: number | null;
   halign?: string | null;
@@ -1943,7 +2029,7 @@ export interface AdocTableRow {
   model: "TableRow";
   id?: string | null;
   source_line?: number | null;
-  columns: TableCell[] | null;
+  columns: AdocTableCell[] | null;
   header?: boolean | null;
 }
 
@@ -1953,7 +2039,7 @@ export interface AdocTag {
   source_line?: number | null;
   name?: string | null;
   prefix?: string | null;
-  attrs?: AttributeList | null;
+  attrs?: AdocAttributeList | null;
   line_break?: string | null;
 }
 
@@ -1993,7 +2079,7 @@ export interface AdocVideo {
   anchor?: string | null;
   title?: string | null;
   src?: string | null;
-  attributes?: VideoAttributeList | null;
+  attributes?: AdocVideoAttributeList | null;
   line_break?: string | null;
 }
 
@@ -2001,10 +2087,10 @@ export interface AdocVideoAttributeList {
   model: "Video::AttributeList";
   id?: string | null;
   source_line?: number | null;
-  positional: AttributeListAttribute[] | null;
-  named: NamedAttribute[] | null;
-  rejected_positional: RejectedPositionalAttribute[] | null;
-  rejected_named: NamedAttribute[] | null;
+  positional: AdocAttributeListAttribute[] | null;
+  named: AdocNamedAttribute[] | null;
+  rejected_positional: AdocRejectedPositionalAttribute[] | null;
+  rejected_named: AdocNamedAttribute[] | null;
 }
 
 export type AdocScalarOrModel = string | AdocModel;
@@ -2048,6 +2134,7 @@ export type AdocModel =
   | AdocInlineAttributeReference
   | AdocInlineBase
   | AdocInlineBold
+  | AdocInlineCitation
   | AdocInlineCrossReference
   | AdocInlineCrossReferenceArg
   | AdocInlineFootnote
@@ -2055,6 +2142,7 @@ export type AdocModel =
   | AdocInlineHighlight
   | AdocInlineItalic
   | AdocInlineLink
+  | AdocInlineMacro
   | AdocInlineMonospace
   | AdocInlinePassthrough
   | AdocInlineQuotation
@@ -2098,7 +2186,7 @@ export interface MdAbbreviation {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   term?: string | null;
   definition?: string | null;
 }
@@ -2108,7 +2196,7 @@ export interface MdAdmonition {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   admonition_type?: string | null;
   content?: string | null;
   title?: string | null;
@@ -2120,7 +2208,7 @@ export interface MdAttributeList {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   name?: string | null;
 }
 
@@ -2129,8 +2217,20 @@ export interface MdBlockquote {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
+}
+
+export interface MdCitation {
+  model: "Citation";
+  id?: string | null;
+  attribute_list?: string | null;
+  classes: string[] | null;
+  attributes: MdNamedValue[] | null;
+  keys: string[] | null;
+  locator?: string | null;
+  prefix?: string | null;
+  suffix?: string | null;
 }
 
 export interface MdCode {
@@ -2138,7 +2238,7 @@ export interface MdCode {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2147,7 +2247,7 @@ export interface MdCodeBlock {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   language?: string | null;
   code?: string | null;
 }
@@ -2157,7 +2257,7 @@ export interface MdComment {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2166,7 +2266,7 @@ export interface MdCrossReference {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
   target?: string | null;
 }
@@ -2176,7 +2276,7 @@ export interface MdDefinitionItem {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
   inline_content: MdModel[] | null;
   blocks: string[] | null;
@@ -2187,8 +2287,8 @@ export interface MdDefinitionList {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
-  items: DefinitionTerm[] | null;
+  attributes: MdNamedValue[] | null;
+  items: MdDefinitionTerm[] | null;
 }
 
 export interface MdDefinitionTerm {
@@ -2196,11 +2296,11 @@ export interface MdDefinitionTerm {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
-  definitions: DefinitionItem[] | null;
+  definitions: MdDefinitionItem[] | null;
   text_children: MdModel[] | null;
-  nested?: DefinitionList | null;
+  nested?: MdDefinitionList | null;
 }
 
 export interface MdDocument {
@@ -2208,9 +2308,19 @@ export interface MdDocument {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   blocks: MdModel[] | null;
   frontmatter?: string | null;
+}
+
+export interface MdEmbed {
+  model: "Embed";
+  id?: string | null;
+  attribute_list?: string | null;
+  classes: string[] | null;
+  attributes: MdNamedValue[] | null;
+  target?: string | null;
+  raw_options?: string | null;
 }
 
 export interface MdEmphasis {
@@ -2218,7 +2328,7 @@ export interface MdEmphasis {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2227,7 +2337,7 @@ export interface MdExampleBlock {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
   caption?: string | null;
   children: MdModel[] | null;
@@ -2238,9 +2348,9 @@ export interface MdExtension {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   name?: string | null;
-  options: NamedValue[] | null;
+  options: MdNamedValue[] | null;
   content?: string | null;
   body?: string | null;
 }
@@ -2250,7 +2360,7 @@ export interface MdExtensionBlock {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   name?: string | null;
   content?: string | null;
 }
@@ -2260,7 +2370,7 @@ export interface MdFootnote {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
   inline_content: string[] | null;
   backlink?: boolean | null;
@@ -2271,7 +2381,7 @@ export interface MdFootnoteReference {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
 }
 
 export interface MdHardLineBreak {
@@ -2279,7 +2389,7 @@ export interface MdHardLineBreak {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
 }
 
 export interface MdHeading {
@@ -2287,7 +2397,7 @@ export interface MdHeading {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   level?: number | null;
   text?: string | null;
 }
@@ -2297,7 +2407,7 @@ export interface MdHighlight {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2306,7 +2416,7 @@ export interface MdHorizontalRule {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   style?: string | null;
 }
 
@@ -2315,10 +2425,20 @@ export interface MdImage {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   alt?: string | null;
   src?: string | null;
   title?: string | null;
+}
+
+export interface MdInclude {
+  model: "Include";
+  id?: string | null;
+  attribute_list?: string | null;
+  classes: string[] | null;
+  attributes: MdNamedValue[] | null;
+  target?: string | null;
+  raw_options?: string | null;
 }
 
 export interface MdLink {
@@ -2326,7 +2446,7 @@ export interface MdLink {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
   url?: string | null;
   title?: string | null;
@@ -2337,9 +2457,9 @@ export interface MdList {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   ordered?: boolean | null;
-  items: ListItem[] | null;
+  items: MdListItem[] | null;
   start_number?: number | null;
 }
 
@@ -2348,10 +2468,10 @@ export interface MdListItem {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
   checked?: boolean | null;
-  sublist?: List | null;
+  sublist?: MdList | null;
   children: MdModel[] | null;
 }
 
@@ -2360,7 +2480,7 @@ export interface MdLiteral {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
 }
 
@@ -2369,7 +2489,7 @@ export interface MdMath {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
   inline?: boolean | null;
 }
@@ -2388,7 +2508,7 @@ export interface MdOpenBlock {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   children: MdModel[] | null;
 }
 
@@ -2397,7 +2517,7 @@ export interface MdParagraph {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
   children: MdModel[] | null;
 }
@@ -2407,7 +2527,7 @@ export interface MdPass {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
 }
 
@@ -2416,7 +2536,7 @@ export interface MdSidebar {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
   title?: string | null;
   children: MdModel[] | null;
@@ -2427,7 +2547,7 @@ export interface MdStrikethrough {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2436,7 +2556,7 @@ export interface MdStrong {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2445,7 +2565,7 @@ export interface MdSubscript {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2454,7 +2574,7 @@ export interface MdSuperscript {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2463,7 +2583,7 @@ export interface MdTable {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   headers: string[] | null;
   rows: string[] | null;
   alignments: string[] | null;
@@ -2474,7 +2594,7 @@ export interface MdText {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
 }
 
@@ -2483,7 +2603,7 @@ export interface MdUnderline {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   text?: string | null;
 }
 
@@ -2492,7 +2612,7 @@ export interface MdVerse {
   id?: string | null;
   attribute_list?: string | null;
   classes: string[] | null;
-  attributes: NamedValue[] | null;
+  attributes: MdNamedValue[] | null;
   content?: string | null;
   attribution?: string | null;
   citetitle?: string | null;
@@ -2505,6 +2625,7 @@ export type MdModel =
   | MdAdmonition
   | MdAttributeList
   | MdBlockquote
+  | MdCitation
   | MdCode
   | MdCodeBlock
   | MdComment
@@ -2513,6 +2634,7 @@ export type MdModel =
   | MdDefinitionList
   | MdDefinitionTerm
   | MdDocument
+  | MdEmbed
   | MdEmphasis
   | MdExampleBlock
   | MdExtension
@@ -2524,6 +2646,7 @@ export type MdModel =
   | MdHighlight
   | MdHorizontalRule
   | MdImage
+  | MdInclude
   | MdLink
   | MdList
   | MdListItem
@@ -2542,3 +2665,1748 @@ export type MdModel =
   | MdText
   | MdUnderline
   | MdVerse;
+
+// @generated by ceradoc/ext/ceradoc_rs/codegen/generate_models.rb — do not edit.
+// Typed model structures for the latex layer (wire key "type").
+
+export interface LatexBlock {
+  type: "Block";
+}
+
+export interface LatexBlockContainer {
+  type: "BlockContainer";
+  blocks: LatexModel[] | null;
+}
+
+export interface LatexBold {
+  type: "Bold";
+  children: LatexModel[] | null;
+}
+
+export interface LatexCaption {
+  type: "Caption";
+  inlines: LatexModel[] | null;
+}
+
+export interface LatexCitation {
+  type: "Citation";
+  target?: string | null;
+  locator?: string | null;
+}
+
+export interface LatexCrossReference {
+  type: "CrossReference";
+  target?: string | null;
+}
+
+export interface LatexDescriptionList {
+  type: "DescriptionList";
+  items: LatexListItem[] | null;
+}
+
+export interface LatexDocument {
+  type: "Document";
+  metadata?: LatexMetadata | null;
+  blocks: LatexModel[] | null;
+}
+
+export interface LatexEnvironment {
+  type: "Environment";
+  blocks: LatexModel[] | null;
+  name?: string | null;
+}
+
+export interface LatexFigure {
+  type: "Figure";
+  blocks: LatexModel[] | null;
+  caption?: LatexCaption | null;
+  label?: string | null;
+}
+
+export interface LatexFootnote {
+  type: "Footnote";
+  children: LatexModel[] | null;
+}
+
+export interface LatexImage {
+  type: "Image";
+  src?: string | null;
+  alt?: string | null;
+  caption?: LatexCaption | null;
+  label?: string | null;
+}
+
+export interface LatexInline {
+  type: "Inline";
+}
+
+export interface LatexInlineContainer {
+  type: "InlineContainer";
+  children: LatexModel[] | null;
+}
+
+export interface LatexInlineMath {
+  type: "InlineMath";
+  content?: string | null;
+}
+
+export interface LatexItalic {
+  type: "Italic";
+  children: LatexModel[] | null;
+}
+
+export interface LatexLineBreak {
+  type: "LineBreak";
+}
+
+export interface LatexLink {
+  type: "Link";
+  children: LatexModel[] | null;
+  target?: string | null;
+}
+
+export interface LatexListItem {
+  type: "ListItem";
+  blocks: LatexModel[] | null;
+  label?: string | null;
+}
+
+export interface LatexMathBlock {
+  type: "MathBlock";
+  content?: string | null;
+  language?: string | null;
+}
+
+export interface LatexMetadata {
+  type: "Metadata";
+  title?: string | null;
+  author?: string | null;
+  date?: string | null;
+  document_class?: string | null;
+}
+
+export interface LatexMonospace {
+  type: "Monospace";
+  children: LatexModel[] | null;
+}
+
+export interface LatexMulticolumn {
+  type: "Multicolumn";
+  children: LatexModel[] | null;
+  colspan?: number | null;
+  column_spec?: string | null;
+}
+
+export interface LatexOrderedList {
+  type: "OrderedList";
+  items: LatexListItem[] | null;
+}
+
+export interface LatexParagraph {
+  type: "Paragraph";
+  inlines: LatexModel[] | null;
+}
+
+export interface LatexQuoteBlock {
+  type: "QuoteBlock";
+  blocks: LatexModel[] | null;
+}
+
+export interface LatexRawBlock {
+  type: "RawBlock";
+  content?: string | null;
+}
+
+export interface LatexRawEnvironment {
+  type: "RawEnvironment";
+  name?: string | null;
+  content?: string | null;
+}
+
+export interface LatexRawInline {
+  type: "RawInline";
+  content?: string | null;
+}
+
+export interface LatexSection {
+  type: "Section";
+  level?: number | null;
+  label?: string | null;
+  inlines: LatexModel[] | null;
+}
+
+export interface LatexSmallcaps {
+  type: "Smallcaps";
+  children: LatexModel[] | null;
+}
+
+export interface LatexStrikethrough {
+  type: "Strikethrough";
+  children: LatexModel[] | null;
+}
+
+export interface LatexTable {
+  type: "Table";
+  columns?: string | null;
+  rows: LatexTableRow[] | null;
+}
+
+export interface LatexTableCell {
+  type: "TableCell";
+  inlines: LatexModel[] | null;
+}
+
+export interface LatexTableRow {
+  type: "TableRow";
+  cells: LatexTableCell[] | null;
+}
+
+export interface LatexText {
+  type: "Text";
+  content?: string | null;
+}
+
+export interface LatexUnderline {
+  type: "Underline";
+  children: LatexModel[] | null;
+}
+
+export interface LatexUnorderedList {
+  type: "UnorderedList";
+  items: LatexListItem[] | null;
+}
+
+export interface LatexVerbatim {
+  type: "Verbatim";
+  content?: string | null;
+  language?: string | null;
+}
+
+export type LatexScalarOrModel = string | LatexModel;
+
+export type LatexModel =
+  | LatexBlock
+  | LatexBlockContainer
+  | LatexBold
+  | LatexCaption
+  | LatexCitation
+  | LatexCrossReference
+  | LatexDescriptionList
+  | LatexDocument
+  | LatexEnvironment
+  | LatexFigure
+  | LatexFootnote
+  | LatexImage
+  | LatexInline
+  | LatexInlineContainer
+  | LatexInlineMath
+  | LatexItalic
+  | LatexLineBreak
+  | LatexLink
+  | LatexListItem
+  | LatexMathBlock
+  | LatexMetadata
+  | LatexMonospace
+  | LatexMulticolumn
+  | LatexOrderedList
+  | LatexParagraph
+  | LatexQuoteBlock
+  | LatexRawBlock
+  | LatexRawEnvironment
+  | LatexRawInline
+  | LatexSection
+  | LatexSmallcaps
+  | LatexStrikethrough
+  | LatexTable
+  | LatexTableCell
+  | LatexTableRow
+  | LatexText
+  | LatexUnderline
+  | LatexUnorderedList
+  | LatexVerbatim;
+
+// @generated by ceradoc/ext/ceradoc_rs/codegen/generate_models.rb — do not edit.
+// Typed model structures for the selagraph layer (wire key "model").
+
+export interface SelagraphAdmonition {
+  model: "Admonition";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  admonition_type?: string | null;
+  text?: string | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphAnchor {
+  model: "Anchor";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  anchor_id?: string | null;
+}
+
+export interface SelagraphArgument {
+  model: "Argument";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  value?: string | null;
+  body: SelagraphModel[] | null;
+}
+
+export interface SelagraphAssertStatement {
+  model: "AssertStatement";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  expression?: SelagraphModel | null;
+  source?: string | null;
+}
+
+export interface SelagraphAssignment {
+  model: "Assignment";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  expression?: string | null;
+}
+
+export interface SelagraphAttribute {
+  model: "Attribute";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  key?: string | null;
+  value?: string | null;
+}
+
+export interface SelagraphBibliography {
+  model: "Bibliography";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  entries: SelagraphBibliographyEntry[] | null;
+}
+
+export interface SelagraphBibliographyEntry {
+  model: "BibliographyEntry";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  anchor_name?: string | null;
+  document_id?: string | null;
+  ref_text?: string | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphBinaryExpression {
+  model: "BinaryExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  operator?: string | null;
+  left?: SelagraphModel | null;
+  right?: SelagraphModel | null;
+}
+
+export interface SelagraphBlockAttribute {
+  model: "BlockAttribute";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  text?: string | null;
+}
+
+export interface SelagraphBlockTitle {
+  model: "BlockTitle";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  text?: string | null;
+}
+
+export interface SelagraphBold {
+  model: "Bold";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  children: SelagraphModel[] | null;
+}
+
+export interface SelagraphCallExpression {
+  model: "CallExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  arguments: SelagraphModel[] | null;
+}
+
+export interface SelagraphCommentBlock {
+  model: "CommentBlock";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  lines: string[] | null;
+}
+
+export interface SelagraphCommentLine {
+  model: "CommentLine";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  text?: string | null;
+}
+
+export interface SelagraphConfigEntry {
+  model: "ConfigEntry";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  key?: string | null;
+  value?: string | null;
+  entries: SelagraphConfigEntry[] | null;
+}
+
+export interface SelagraphCrossReference {
+  model: "CrossReference";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  target?: string | null;
+  style?: string | null;
+}
+
+export interface SelagraphDefinition {
+  model: "Definition";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  term?: string | null;
+  definition?: string | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphDelimitedBlock {
+  model: "DelimitedBlock";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  delimiter?: string | null;
+  lines: string[] | null;
+  blocks: SelagraphModel[] | null;
+}
+
+export interface SelagraphDocument {
+  model: "Document";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  shebang?: SelagraphShebang | null;
+  blocks: SelagraphModel[] | null;
+}
+
+export interface SelagraphDocumentAttribute {
+  model: "DocumentAttribute";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  key?: string | null;
+  value?: string | null;
+}
+
+export interface SelagraphEntity {
+  model: "Entity";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+}
+
+export interface SelagraphEscape {
+  model: "Escape";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  text?: string | null;
+}
+
+export interface SelagraphExpression {
+  model: "Expression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+}
+
+export interface SelagraphFootnote {
+  model: "Footnote";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  note_id?: string | null;
+  content?: string | null;
+}
+
+export interface SelagraphFootnoteReference {
+  model: "FootnoteReference";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  target?: string | null;
+  content?: string | null;
+}
+
+export interface SelagraphForExpression {
+  model: "ForExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  variable?: string | null;
+  source?: SelagraphModel | null;
+  where?: SelagraphModel | null;
+  body: SelagraphModel[] | null;
+}
+
+export interface SelagraphFunctionDeclaration {
+  model: "FunctionDeclaration";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  params: SelagraphFunctionParameter[] | null;
+  result?: string | null;
+}
+
+export interface SelagraphFunctionParameter {
+  model: "FunctionParameter";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  type?: string | null;
+}
+
+export interface SelagraphImage {
+  model: "Image";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  target?: string | null;
+  attributes?: string | null;
+}
+
+export interface SelagraphInsertion {
+  model: "Insertion";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  target?: string | null;
+}
+
+export interface SelagraphInterpolation {
+  model: "Interpolation";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  path?: string | null;
+}
+
+export interface SelagraphItalic {
+  model: "Italic";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  children: SelagraphModel[] | null;
+}
+
+export interface SelagraphLink {
+  model: "Link";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  target?: string | null;
+  children: SelagraphModel[] | null;
+}
+
+export interface SelagraphList {
+  model: "List";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  ordered?: boolean | null;
+  items: SelagraphListItem[] | null;
+}
+
+export interface SelagraphListExpression {
+  model: "ListExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  items: SelagraphModel[] | null;
+}
+
+export interface SelagraphListItem {
+  model: "ListItem";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  marker?: string | null;
+  lines: string[] | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphLiteralExpression {
+  model: "LiteralExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  value?: string | null;
+  literal_type?: string | null;
+}
+
+export interface SelagraphMetaDeclaration {
+  model: "MetaDeclaration";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphMetaField[] | null;
+  name?: string | null;
+}
+
+export interface SelagraphMetaField {
+  model: "MetaField";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  type?: string | null;
+}
+
+export interface SelagraphMetadataBlock {
+  model: "MetadataBlock";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  namespace?: string | null;
+  entries: SelagraphConfigEntry[] | null;
+}
+
+export interface SelagraphMethodCall {
+  model: "MethodCall";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  path?: string | null;
+  arguments: SelagraphArgument[] | null;
+  close?: string | null;
+  body: SelagraphModel[] | null;
+}
+
+export interface SelagraphModeDirective {
+  model: "ModeDirective";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  mode?: string | null;
+}
+
+export interface SelagraphModuleConfig {
+  model: "ModuleConfig";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  module_name?: string | null;
+  entries: SelagraphConfigEntry[] | null;
+}
+
+export interface SelagraphModuleDeclaration {
+  model: "ModuleDeclaration";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  types: SelagraphTypeDeclaration[] | null;
+  metas: SelagraphMetaDeclaration[] | null;
+  functions: SelagraphFunctionDeclaration[] | null;
+}
+
+export interface SelagraphModuleImport {
+  model: "ModuleImport";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  from?: string | null;
+}
+
+export interface SelagraphMonospace {
+  model: "Monospace";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  children: SelagraphModel[] | null;
+}
+
+export interface SelagraphNamedValue {
+  model: "NamedValue";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  name?: string | null;
+  value?: string | null;
+}
+
+export interface SelagraphParagraph {
+  model: "Paragraph";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  lines: string[] | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphPathExpression {
+  model: "PathExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  steps: SelagraphPathStep[] | null;
+}
+
+export interface SelagraphPathStep {
+  model: "PathStep";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  predicates: SelagraphModel[] | null;
+}
+
+export interface SelagraphPreamble {
+  model: "Preamble";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  directive?: string | null;
+}
+
+export interface SelagraphReviewAnnotation {
+  model: "ReviewAnnotation";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  arguments: SelagraphArgument[] | null;
+  body: SelagraphModel[] | null;
+}
+
+export interface SelagraphRoleSpan {
+  model: "RoleSpan";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  role?: string | null;
+  text?: string | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphRuleDeclaration {
+  model: "RuleDeclaration";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  depth?: number | null;
+  expressions: SelagraphModel[] | null;
+  source?: string | null;
+}
+
+export interface SelagraphSection {
+  model: "Section";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  level?: number | null;
+  title_inlines: SelagraphModel[] | null;
+  attributes: SelagraphAttribute[] | null;
+  blocks: SelagraphModel[] | null;
+}
+
+export interface SelagraphShebang {
+  model: "Shebang";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  text?: string | null;
+}
+
+export interface SelagraphStem {
+  model: "Stem";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  stem_type?: string | null;
+  content?: string | null;
+}
+
+export interface SelagraphSubscript {
+  model: "Subscript";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  children: SelagraphModel[] | null;
+}
+
+export interface SelagraphSuperscript {
+  model: "Superscript";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  children: SelagraphModel[] | null;
+}
+
+export interface SelagraphTable {
+  model: "Table";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  rows: SelagraphTableRow[] | null;
+}
+
+export interface SelagraphTableCell {
+  model: "TableCell";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  format?: string | null;
+  text?: string | null;
+  inlines: SelagraphModel[] | null;
+}
+
+export interface SelagraphTableRow {
+  model: "TableRow";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  cells: SelagraphTableCell[] | null;
+}
+
+export interface SelagraphTerm {
+  model: "Term";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  module_name?: string | null;
+  anchor?: string | null;
+  text?: string | null;
+  alternatives: string[] | null;
+  deprecated?: string | null;
+  domain?: string | null;
+  definition?: string | null;
+  example?: string | null;
+  language?: string | null;
+  source?: string | null;
+  body: SelagraphModel[] | null;
+}
+
+export interface SelagraphText {
+  model: "Text";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  text?: string | null;
+}
+
+export interface SelagraphTypeDeclaration {
+  model: "TypeDeclaration";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  name?: string | null;
+  extends?: string | null;
+  requires: string[] | null;
+  allows: string[] | null;
+  title_mode?: string | null;
+}
+
+export interface SelagraphUnaryExpression {
+  model: "UnaryExpression";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  operator?: string | null;
+  operand?: SelagraphModel | null;
+}
+
+export type SelagraphScalarOrModel = string | SelagraphModel;
+
+export type SelagraphModel =
+  | SelagraphAdmonition
+  | SelagraphAnchor
+  | SelagraphArgument
+  | SelagraphAssertStatement
+  | SelagraphAssignment
+  | SelagraphAttribute
+  | SelagraphBibliography
+  | SelagraphBibliographyEntry
+  | SelagraphBinaryExpression
+  | SelagraphBlockAttribute
+  | SelagraphBlockTitle
+  | SelagraphBold
+  | SelagraphCallExpression
+  | SelagraphCommentBlock
+  | SelagraphCommentLine
+  | SelagraphConfigEntry
+  | SelagraphCrossReference
+  | SelagraphDefinition
+  | SelagraphDelimitedBlock
+  | SelagraphDocument
+  | SelagraphDocumentAttribute
+  | SelagraphEntity
+  | SelagraphEscape
+  | SelagraphExpression
+  | SelagraphFootnote
+  | SelagraphFootnoteReference
+  | SelagraphForExpression
+  | SelagraphFunctionDeclaration
+  | SelagraphFunctionParameter
+  | SelagraphImage
+  | SelagraphInsertion
+  | SelagraphInterpolation
+  | SelagraphItalic
+  | SelagraphLink
+  | SelagraphList
+  | SelagraphListExpression
+  | SelagraphListItem
+  | SelagraphLiteralExpression
+  | SelagraphMetaDeclaration
+  | SelagraphMetaField
+  | SelagraphMetadataBlock
+  | SelagraphMethodCall
+  | SelagraphModeDirective
+  | SelagraphModuleConfig
+  | SelagraphModuleDeclaration
+  | SelagraphModuleImport
+  | SelagraphMonospace
+  | SelagraphNamedValue
+  | SelagraphParagraph
+  | SelagraphPathExpression
+  | SelagraphPathStep
+  | SelagraphPreamble
+  | SelagraphReviewAnnotation
+  | SelagraphRoleSpan
+  | SelagraphRuleDeclaration
+  | SelagraphSection
+  | SelagraphShebang
+  | SelagraphStem
+  | SelagraphSubscript
+  | SelagraphSuperscript
+  | SelagraphTable
+  | SelagraphTableCell
+  | SelagraphTableRow
+  | SelagraphTerm
+  | SelagraphText
+  | SelagraphTypeDeclaration
+  | SelagraphUnaryExpression;
+
+// @generated by ceradoc/ext/ceradoc_rs/codegen/generate_models.rb — do not edit.
+// Typed model structures for the rst layer (wire key "type").
+
+export interface RstBlockQuote {
+  type: "BlockQuote";
+  blocks: unknown[] | null;
+}
+
+export interface RstBulletList {
+  type: "BulletList";
+  items: RstListItem[] | null;
+}
+
+export interface RstCitation {
+  type: "Citation";
+  label?: string | null;
+  content?: string | null;
+  children: unknown[] | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstCitationReference {
+  type: "CitationReference";
+  label?: string | null;
+}
+
+export interface RstComment {
+  type: "Comment";
+  text?: string | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstDefinition {
+  type: "Definition";
+  blocks: unknown[] | null;
+}
+
+export interface RstDefinitionList {
+  type: "DefinitionList";
+  items: RstDefinitionTerm[] | null;
+}
+
+export interface RstDefinitionTerm {
+  type: "DefinitionTerm";
+  text?: string | null;
+  children: unknown[] | null;
+  definitions: RstDefinition[] | null;
+}
+
+export interface RstDirective {
+  type: "Directive";
+  name?: string | null;
+  argument?: string | null;
+  options: RstDirectiveOption[] | null;
+  content?: string | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstDirectiveOption {
+  type: "DirectiveOption";
+  name?: string | null;
+  value?: string | null;
+}
+
+export interface RstDoctestBlock {
+  type: "DoctestBlock";
+  content?: string | null;
+}
+
+export interface RstDocument {
+  type: "Document";
+  title?: RstTitle | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstEmphasis {
+  type: "Emphasis";
+  children: unknown[] | null;
+}
+
+export interface RstEnumeratedList {
+  type: "EnumeratedList";
+  enumerator?: string | null;
+  items: RstListItem[] | null;
+}
+
+export interface RstField {
+  type: "Field";
+  name?: string | null;
+  value?: string | null;
+  children: unknown[] | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstFieldList {
+  type: "FieldList";
+  fields: RstField[] | null;
+}
+
+export interface RstFootnote {
+  type: "Footnote";
+  label?: string | null;
+  content?: string | null;
+  children: unknown[] | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstFootnoteReference {
+  type: "FootnoteReference";
+  label?: string | null;
+}
+
+export interface RstGridTable {
+  type: "GridTable";
+  rows: RstTableRow[] | null;
+  header_rows?: number | null;
+}
+
+export interface RstInlineTarget {
+  type: "InlineTarget";
+  name?: string | null;
+}
+
+export interface RstInterpretedText {
+  type: "InterpretedText";
+  role?: string | null;
+  text?: string | null;
+  children: unknown[] | null;
+}
+
+export interface RstLineBlock {
+  type: "LineBlock";
+  lines: RstLineBlockLine[] | null;
+}
+
+export interface RstLineBlockLine {
+  type: "LineBlockLine";
+  indent?: number | null;
+  text?: string | null;
+  children: unknown[] | null;
+}
+
+export interface RstListItem {
+  type: "ListItem";
+  marker?: string | null;
+  text?: string | null;
+  children: unknown[] | null;
+  blocks: unknown[] | null;
+}
+
+export interface RstLiteral {
+  type: "Literal";
+  text?: string | null;
+}
+
+export interface RstLiteralBlock {
+  type: "LiteralBlock";
+  content?: string | null;
+  language?: string | null;
+  directive?: string | null;
+}
+
+export interface RstParagraph {
+  type: "Paragraph";
+  text?: string | null;
+  children: unknown[] | null;
+}
+
+export interface RstRawBlock {
+  type: "RawBlock";
+  content?: string | null;
+}
+
+export interface RstReference {
+  type: "Reference";
+  text?: string | null;
+  target?: string | null;
+  anonymous?: boolean | null;
+  children: unknown[] | null;
+}
+
+export interface RstSection {
+  type: "Section";
+  level?: number | null;
+  title?: string | null;
+  children: unknown[] | null;
+  blocks: unknown[] | null;
+  adornment?: string | null;
+  overline?: boolean | null;
+}
+
+export interface RstSimpleTable {
+  type: "SimpleTable";
+  rows: RstTableRow[] | null;
+  header_rows?: number | null;
+}
+
+export interface RstStrong {
+  type: "Strong";
+  children: unknown[] | null;
+}
+
+export interface RstSubstitutionDefinition {
+  type: "SubstitutionDefinition";
+  name?: string | null;
+  directive?: string | null;
+  argument?: string | null;
+  children: unknown[] | null;
+}
+
+export interface RstSubstitutionReference {
+  type: "SubstitutionReference";
+  name?: string | null;
+}
+
+export interface RstTable {
+  type: "Table";
+  rows: RstTableRow[] | null;
+  header_rows?: number | null;
+}
+
+export interface RstTableCell {
+  type: "TableCell";
+  text?: string | null;
+  children: unknown[] | null;
+  rowspan?: number | null;
+  colspan?: number | null;
+}
+
+export interface RstTableRow {
+  type: "TableRow";
+  cells: RstTableCell[] | null;
+  header?: boolean | null;
+}
+
+export interface RstTarget {
+  type: "Target";
+  name?: string | null;
+  uri?: string | null;
+  raw?: string | null;
+}
+
+export interface RstText {
+  type: "Text";
+  text?: string | null;
+}
+
+export interface RstTitle {
+  type: "Title";
+  text?: string | null;
+  children: unknown[] | null;
+  adornment?: string | null;
+}
+
+export interface RstTransition {
+  type: "Transition";
+  adornment?: string | null;
+}
+
+export type RstScalarOrModel = string | RstModel;
+
+export type RstModel =
+  | RstBlockQuote
+  | RstBulletList
+  | RstCitation
+  | RstCitationReference
+  | RstComment
+  | RstDefinition
+  | RstDefinitionList
+  | RstDefinitionTerm
+  | RstDirective
+  | RstDirectiveOption
+  | RstDoctestBlock
+  | RstDocument
+  | RstEmphasis
+  | RstEnumeratedList
+  | RstField
+  | RstFieldList
+  | RstFootnote
+  | RstFootnoteReference
+  | RstGridTable
+  | RstInlineTarget
+  | RstInterpretedText
+  | RstLineBlock
+  | RstLineBlockLine
+  | RstListItem
+  | RstLiteral
+  | RstLiteralBlock
+  | RstParagraph
+  | RstRawBlock
+  | RstReference
+  | RstSection
+  | RstSimpleTable
+  | RstStrong
+  | RstSubstitutionDefinition
+  | RstSubstitutionReference
+  | RstTable
+  | RstTableCell
+  | RstTableRow
+  | RstTarget
+  | RstText
+  | RstTitle
+  | RstTransition;
+
+// @generated by ceradoc/ext/ceradoc_rs/codegen/generate_models.rb — do not edit.
+// Typed model structures for the cham layer (wire key none).
+
+export interface ChamAnnotationEntry {
+  target?: ChamAnnotationTarget | null;
+  kind?: string | null;
+  params: ChamAnnotationParam[] | null;
+  headword?: string | null;
+  value?: string | null;
+  resolved_value?: string | null;
+  line?: number | null;
+  column?: number | null;
+}
+
+export interface ChamAnnotationParam {
+  key?: string | null;
+  value?: string | null;
+  resolved_value?: string | null;
+}
+
+export interface ChamAnnotationSection {
+  name?: string | null;
+  meta?: ChamAnnotationSectionMeta | null;
+  entries: ChamAnnotationEntry[] | null;
+  line?: number | null;
+  column?: number | null;
+}
+
+export interface ChamAnnotationSectionMeta {
+  contributor?: string | null;
+  role?: string | null;
+  dynasty?: string | null;
+  era?: string | null;
+  era_code?: string | null;
+  era_year?: number | null;
+  iso?: number | null;
+  nature?: string | null;
+  extra: ChamAnnotationParam[] | null;
+}
+
+export interface ChamAnnotationTarget {
+  type?: string | null;
+  marker_id?: number | null;
+  line?: number | null;
+  char?: number | null;
+  end_offset?: number | null;
+  quote?: string | null;
+  verse_hint?: number | null;
+}
+
+export interface ChamBookConfiguration {
+  id?: string | null;
+  title?: string | null;
+  parts: ChamPartConfiguration[] | null;
+  layers: ChamLayer[] | null;
+  lexicons: ChamLexicon[] | null;
+  registries: ChamRegistry[] | null;
+}
+
+export interface ChamContributor {
+  ref?: string | null;
+  role?: string | null;
+  title?: string | null;
+}
+
+export interface ChamDate {
+  dynasty?: string | null;
+  era?: string | null;
+  era_code?: string | null;
+  era_year?: number | null;
+  sexagenary?: string | null;
+  iso?: number | null;
+  circa?: boolean | null;
+  iso_range?: string | null;
+}
+
+export interface ChamDocument {
+  frontmatter?: ChamFrontmatter | null;
+  text_blocks: ChamTextBlock[] | null;
+  markers: ChamMarker[] | null;
+  text_sections: ChamTextSection[] | null;
+  sections: ChamAnnotationSection[] | null;
+  representation?: string | null;
+  parts: ChamDocument[] | null;
+  book?: ChamBookConfiguration | null;
+  layers: ChamLayer[] | null;
+  lexicons: ChamLexicon[] | null;
+  registries: ChamRegistry[] | null;
+  diagnostics: unknown[] | null;
+}
+
+export interface ChamFrontmatter {
+  type?: string | null;
+  id?: string | null;
+  title?: string | null;
+  title_en?: string | null;
+  contributors: ChamContributor[] | null;
+  date?: ChamDate | null;
+  genre?: string | null;
+  source?: ChamSource | null;
+  hierarchy: ChamHierarchyLevel[] | null;
+  base?: string | null;
+  contributor?: string | null;
+  role?: string | null;
+  dynasty?: string | null;
+  era?: string | null;
+  era_code?: string | null;
+  era_year?: number | null;
+  iso?: number | null;
+  nature?: string | null;
+  part?: number | null;
+  group?: string | null;
+}
+
+export interface ChamHierarchyLevel {
+  level?: string | null;
+  index?: number | null;
+  label?: string | null;
+  parent?: string | null;
+}
+
+export interface ChamLayer {
+  name?: string | null;
+  label?: string | null;
+  order?: number | null;
+  parent?: string | null;
+  base?: string | null;
+}
+
+export interface ChamLexicon {
+  id?: string | null;
+  name?: string | null;
+  entries: ChamRegistryEntry[] | null;
+}
+
+export interface ChamMarker {
+  id?: number | null;
+  section_index?: number | null;
+  block_index?: number | null;
+  block_index_in_section?: number | null;
+  offset?: number | null;
+  length?: number | null;
+  text?: string | null;
+  line?: number | null;
+  column?: number | null;
+}
+
+export interface ChamPartConfiguration {
+  id?: string | null;
+  part?: number | null;
+  group?: string | null;
+  title?: string | null;
+  order?: number | null;
+  base?: string | null;
+}
+
+export interface ChamRegistry {
+  id?: string | null;
+  name?: string | null;
+  kind?: string | null;
+  entries: ChamRegistryEntry[] | null;
+}
+
+export interface ChamRegistryEntry {
+  key?: string | null;
+  value?: string | null;
+  target?: string | null;
+}
+
+export interface ChamSource {
+  text?: string | null;
+  text_ref?: string | null;
+  piece_ref?: number | null;
+  edition?: string | null;
+  publisher?: string | null;
+  page?: string | null;
+  relation?: string | null;
+  range?: ChamSourceRange | null;
+}
+
+export interface ChamSourceRange {
+  start?: string | null;
+  end?: string | null;
+  chapter?: string | null;
+  juan?: string | null;
+  section?: string | null;
+}
+
+export interface ChamTextBlock {
+  section_index?: number | null;
+  block_index_in_section?: number | null;
+  text?: string | null;
+  display?: string | null;
+  source?: string | null;
+  line_start?: number | null;
+  line_end?: number | null;
+  text_section_index?: number | null;
+  role?: string | null;
+}
+
+export interface ChamTextSection {
+  level?: string | null;
+  label?: string | null;
+  index?: number | null;
+  start_block?: number | null;
+  end_block?: number | null;
+}
+
+export type ChamScalarOrModel = string | ChamModel;
+
+export type ChamModel =
+  | ChamAnnotationEntry
+  | ChamAnnotationParam
+  | ChamAnnotationSection
+  | ChamAnnotationSectionMeta
+  | ChamAnnotationTarget
+  | ChamBookConfiguration
+  | ChamContributor
+  | ChamDate
+  | ChamDocument
+  | ChamFrontmatter
+  | ChamHierarchyLevel
+  | ChamLayer
+  | ChamLexicon
+  | ChamMarker
+  | ChamPartConfiguration
+  | ChamRegistry
+  | ChamRegistryEntry
+  | ChamSource
+  | ChamSourceRange
+  | ChamTextBlock
+  | ChamTextSection;
