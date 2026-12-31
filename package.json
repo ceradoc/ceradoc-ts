@@ -1,6 +1,6 @@
 {
   "name": "ceradoc",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Ceradoc TypeScript/WASM binding: sealed-PARG multi-format engine (AsciiDoc, Markdown, Selagraph, LaTeX, reStructuredText, CHAM, HTML) and CoreModel transforms",
   "keywords": [
     "ceradoc",

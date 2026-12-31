@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "ceradoc"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "ceradoc 0.1.7 (git+https://github.com/ceradoc/ceradoc-rs?rev=e25c4529a67b094e4193ff086571892c369ed923)",
  "serde_json",
