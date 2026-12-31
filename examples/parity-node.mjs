@@ -114,7 +114,7 @@ const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));
 const roundtripExpected = await readJson(join(fixturesDir2, 'adoc_roundtrip_expected.json'));
 const toMdExpected = await readJson(join(fixturesDir2, 'adoc_to_markdown_expected.json'));
 const hubFiles = (await collectJson(hubRoot)).sort();
-assert.equal(hubFiles.length, 127, `expected 127 hub vectors, found ${hubFiles.length}`);
+assert.equal(hubFiles.length, 130, `expected 130 hub vectors, found ${hubFiles.length}`);
 // Both lanes refuse a table cell holding nested block content with the
 // `MDTBL001` policy error (ceradoc-ruby#704), so the conversion fixture
 // excludes these vectors — exactly as in ceradoc-rs
@@ -170,7 +170,7 @@ const mdRoot = join(crateRoot, 'roundtrip', 'vectors', 'markdown');
 const mdFormatRoot = join(mdRoot, 'format-model');
 const mdHubRoot = join(mdRoot, 'hub');
 const mdFiles = (await collectJson(mdFormatRoot)).sort();
-assert.equal(mdFiles.length, 250, `expected 250 markdown vectors, found ${mdFiles.length}`);
+assert.equal(mdFiles.length, 254, `expected 254 markdown vectors, found ${mdFiles.length}`);
 const mdSerialized = await readJson(join(fixturesDir2, 'markdown_serialized.json'));
 const mdFromCoreExpected = await readJson(join(fixturesDir2, 'markdown_from_core.json'));
 
