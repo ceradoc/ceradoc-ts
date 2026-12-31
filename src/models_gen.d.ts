@@ -7,6 +7,7 @@ export interface CoreAbbreviation {
   type: "Abbreviation";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -18,6 +19,7 @@ export interface CoreAbstractBlock {
   type: "AbstractBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -34,6 +36,7 @@ export interface CoreAnnotationBlock {
   type: "AnnotationBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -52,6 +55,7 @@ export interface CoreAnnotationMarker {
   type: "AnnotationMarker";
   id?: number | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -69,6 +73,7 @@ export interface CoreAnnotationParam {
   type: "AnnotationParam";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -80,6 +85,7 @@ export interface CoreAnnotationSpan {
   type: "AnnotationSpan";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -107,6 +113,7 @@ export interface CoreAnnotationTextSection {
   type: "AnnotationTextSection";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -121,6 +128,7 @@ export interface CoreBibliography {
   type: "Bibliography";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -133,6 +141,7 @@ export interface CoreBibliographyEntry {
   type: "BibliographyEntry";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -147,6 +156,7 @@ export interface CoreBlock {
   type: "Block";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -163,6 +173,7 @@ export interface CoreBoldElement {
   type: "BoldElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -179,6 +190,7 @@ export interface CoreCallout {
   type: "Callout";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -190,6 +202,7 @@ export interface CoreCitationElement {
   type: "CitationElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -211,6 +224,7 @@ export interface CoreCommentBlock {
   type: "CommentBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -227,6 +241,7 @@ export interface CoreCommentLine {
   type: "CommentLine";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -237,6 +252,7 @@ export interface CoreCrossReferenceElement {
   type: "CrossReferenceElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -255,6 +271,7 @@ export interface CoreDefinitionItem {
   type: "DefinitionItem";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -269,6 +286,7 @@ export interface CoreDefinitionList {
   type: "DefinitionList";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -279,6 +297,7 @@ export interface CoreDocumentElement {
   type: "DocumentElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -295,6 +314,7 @@ export interface CoreElementAttribute {
   type: "ElementAttribute";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   name?: string | null;
   value?: string | null;
@@ -304,6 +324,7 @@ export interface CoreEmbed {
   type: "Embed";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -318,6 +339,7 @@ export interface CoreEmbeddedContent {
   type: "EmbeddedContent";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -339,6 +361,7 @@ export interface CoreExampleBlock {
   type: "ExampleBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -355,6 +378,7 @@ export interface CoreFootnote {
   type: "Footnote";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -367,6 +391,7 @@ export interface CoreFootnoteElement {
   type: "FootnoteElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -384,6 +409,7 @@ export interface CoreFootnoteReference {
   type: "FootnoteReference";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -393,6 +419,7 @@ export interface CoreFrontmatterBlock {
   type: "FrontmatterBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -411,6 +438,7 @@ export interface CoreFrontmatterEntry {
   type: "FrontmatterEntry";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -422,6 +450,7 @@ export interface CoreFrontmatterValue {
   type: "FrontmatterValue";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -442,6 +471,7 @@ export interface CoreHardLineBreakElement {
   type: "HardLineBreakElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -458,6 +488,7 @@ export interface CoreHeaderElement {
   type: "HeaderElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -472,6 +503,7 @@ export interface CoreHighlightElement {
   type: "HighlightElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -488,6 +520,7 @@ export interface CoreHorizontalRuleBlock {
   type: "HorizontalRuleBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -504,6 +537,7 @@ export interface CoreImage {
   type: "Image";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -523,6 +557,7 @@ export interface CoreInclude {
   type: "Include";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -537,6 +572,7 @@ export interface CoreIncludeLevelOffset {
   type: "IncludeLevelOffset";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -548,6 +584,7 @@ export interface CoreIncludeOptions {
   type: "IncludeOptions";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -564,6 +601,7 @@ export interface CoreInlineElement {
   type: "InlineElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -580,6 +618,7 @@ export interface CoreItalicElement {
   type: "ItalicElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -596,6 +635,7 @@ export interface CoreLineBreakElement {
   type: "LineBreakElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -612,6 +652,7 @@ export interface CoreLinkElement {
   type: "LinkElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -629,6 +670,7 @@ export interface CoreListBlock {
   type: "ListBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -642,6 +684,7 @@ export interface CoreListItem {
   type: "ListItem";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -655,6 +698,7 @@ export interface CoreListingBlock {
   type: "ListingBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -671,6 +715,7 @@ export interface CoreLiteralBlock {
   type: "LiteralBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -687,6 +732,7 @@ export interface CoreMetadata {
   type: "Metadata";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   entries: CoreMetadataEntry[] | null;
@@ -696,6 +742,7 @@ export interface CoreMetadataEntry {
   type: "MetadataEntry";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   key?: string | null;
@@ -706,6 +753,7 @@ export interface CoreMonospaceElement {
   type: "MonospaceElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -722,6 +770,7 @@ export interface CoreOpenBlock {
   type: "OpenBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -738,6 +787,7 @@ export interface CoreOutputArtifact {
   type: "OutputArtifact";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -750,6 +800,7 @@ export interface CoreParagraphBlock {
   type: "ParagraphBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -766,6 +817,7 @@ export interface CorePartintroBlock {
   type: "PartintroBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -782,6 +834,7 @@ export interface CorePassBlock {
   type: "PassBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -798,6 +851,7 @@ export interface CorePreambleElement {
   type: "PreambleElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -811,6 +865,7 @@ export interface CoreQuoteBlock {
   type: "QuoteBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -828,6 +883,7 @@ export interface CoreRawInlineElement {
   type: "RawInlineElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -844,6 +900,7 @@ export interface CoreReferenceArg {
   type: "ReferenceArg";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -855,6 +912,7 @@ export interface CoreReviewerBlock {
   type: "ReviewerBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -873,6 +931,7 @@ export interface CoreSectionElement {
   type: "SectionElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -888,6 +947,7 @@ export interface CoreSidebarBlock {
   type: "SidebarBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -904,6 +964,7 @@ export interface CoreSourceBlock {
   type: "SourceBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -920,6 +981,7 @@ export interface CoreSpanElement {
   type: "SpanElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -936,6 +998,7 @@ export interface CoreStemBlock {
   type: "StemBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -952,6 +1015,7 @@ export interface CoreStemElement {
   type: "StemElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -968,6 +1032,7 @@ export interface CoreStrikethroughElement {
   type: "StrikethroughElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -984,6 +1049,7 @@ export interface CoreStructuralElement {
   type: "StructuralElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -997,6 +1063,7 @@ export interface CoreSubscriptElement {
   type: "SubscriptElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1013,6 +1080,7 @@ export interface CoreSuperscriptElement {
   type: "SuperscriptElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1029,6 +1097,7 @@ export interface CoreTable {
   type: "Table";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1042,6 +1111,7 @@ export interface CoreTableCell {
   type: "TableCell";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1059,6 +1129,7 @@ export interface CoreTableRow {
   type: "TableRow";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1070,6 +1141,7 @@ export interface CoreTerm {
   type: "Term";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1085,6 +1157,7 @@ export interface CoreTermElement {
   type: "TermElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1101,6 +1174,7 @@ export interface CoreTextContent {
   type: "TextContent";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1111,6 +1185,7 @@ export interface CoreTextElement {
   type: "TextElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1127,6 +1202,7 @@ export interface CoreToc {
   type: "Toc";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1141,6 +1217,7 @@ export interface CoreTocEntry {
   type: "TocEntry";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1149,10 +1226,75 @@ export interface CoreTocEntry {
   children: CoreModel[] | null;
 }
 
+export interface CoreTypedBlock {
+  type: "TypedBlock";
+  id?: string | null;
+  title?: string | null;
+  document_profile?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  children: CoreModel[] | null;
+  block_semantic_type?: string | null;
+  delimiter_type?: string | null;
+  content?: string | null;
+  lines: string[] | null;
+  language?: string | null;
+  callouts: CoreCallout[] | null;
+  type_name?: string | null;
+  entries: CoreTypedEntry[] | null;
+  body: CoreModel[] | null;
+}
+
+export interface CoreTypedEntry {
+  type: "TypedEntry";
+  id?: string | null;
+  title?: string | null;
+  document_profile?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  key?: string | null;
+  value?: string | null;
+  map_value?: boolean | null;
+  entries: CoreTypedEntry[] | null;
+}
+
+export interface CoreTypedInline {
+  type: "TypedInline";
+  id?: string | null;
+  title?: string | null;
+  document_profile?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  children: CoreModel[] | null;
+  format_type?: string | null;
+  content?: string | null;
+  nested_elements: CoreModel[] | null;
+  target?: string | null;
+  stem_type?: string | null;
+  constraint?: string | null;
+  type_name?: string | null;
+  fields: CoreTypedEntry[] | null;
+}
+
+export interface CoreTypedLine {
+  type: "TypedLine";
+  id?: string | null;
+  title?: string | null;
+  document_profile?: string | null;
+  source_line?: number | null;
+  element_attributes: CoreElementAttribute[] | null;
+  metadata_entries: CoreMetadataEntry[] | null;
+  text?: string | null;
+}
+
 export interface CoreUnderlineElement {
   type: "UnderlineElement";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1169,6 +1311,7 @@ export interface CoreVerseBlock {
   type: "VerseBlock";
   id?: string | null;
   title?: string | null;
+  document_profile?: string | null;
   source_line?: number | null;
   element_attributes: CoreElementAttribute[] | null;
   metadata_entries: CoreMetadataEntry[] | null;
@@ -1262,6 +1405,10 @@ export type CoreModel =
   | CoreTextElement
   | CoreToc
   | CoreTocEntry
+  | CoreTypedBlock
+  | CoreTypedEntry
+  | CoreTypedInline
+  | CoreTypedLine
   | CoreUnderlineElement
   | CoreVerseBlock;
 
@@ -3130,6 +3277,7 @@ export interface SelagraphConfigEntry {
   fields: SelagraphNamedValue[] | null;
   key?: string | null;
   value?: string | null;
+  map_value?: boolean | null;
   entries: SelagraphConfigEntry[] | null;
 }
 
@@ -3790,6 +3938,34 @@ export interface SelagraphTypeDeclaration {
   title_mode?: string | null;
 }
 
+export interface SelagraphTypedBlock {
+  model: "TypedBlock";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  type_name?: string | null;
+  entries: SelagraphConfigEntry[] | null;
+  body: SelagraphModel[] | null;
+}
+
+export interface SelagraphTypedNode {
+  model: "TypedNode";
+  id?: string | null;
+  source_line?: number | null;
+  title?: string | null;
+  anchors: string[] | null;
+  block_attributes: string[] | null;
+  declarations: SelagraphAttribute[] | null;
+  fields: SelagraphNamedValue[] | null;
+  type_name?: string | null;
+  content?: string | null;
+  inlines: SelagraphModel[] | null;
+}
+
 export interface SelagraphUnaryExpression {
   model: "UnaryExpression";
   id?: string | null;
@@ -3872,6 +4048,8 @@ export type SelagraphModel =
   | SelagraphTerm
   | SelagraphText
   | SelagraphTypeDeclaration
+  | SelagraphTypedBlock
+  | SelagraphTypedNode
   | SelagraphUnaryExpression;
 
 // @generated by ceradoc/ext/ceradoc_rs/codegen/generate_models.rb — do not edit.
