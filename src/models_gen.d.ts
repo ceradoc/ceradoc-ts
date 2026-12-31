@@ -940,6 +940,7 @@ export interface CoreSectionElement {
   children: CoreModel[] | null;
   attributes?: CoreMetadata | null;
   lang?: string | null;
+  explicit_id?: boolean | null;
   title_children: CoreModel[] | null;
 }
 
