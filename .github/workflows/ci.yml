@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: hanologyorg/cham-format
+          path: cham-format
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -33,6 +37,11 @@ jobs:
         run: node examples/lane-parity-node.mjs
       - name: Cross-runtime conformance replay (every native lane)
         run: node examples/conformance-node.mjs
+      - name: Shared CHAM conformance corpus
+        env:
+          CHAM_CONFORMANCE_DIR: ${{ github.workspace }}/cham-format/conformance/cham
+          REQUIRE_CHAM_CONFORMANCE: '1'
+        run: node examples/cham-conformance-node.mjs
       - name: OSCAL serializer parity
         run: node examples/oscal-parity-node.mjs
       - name: HTML and Mirror lane parity

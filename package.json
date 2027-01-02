@@ -33,6 +33,7 @@
     "build": "npm run build:wasm && rm -f pkg/.gitignore && tsc -p tsconfig.json && cp src/models_gen.d.ts dist/",
     "parity": "node examples/parity-node.mjs",
     "conformance": "node examples/conformance-node.mjs",
+    "cham-conformance": "node examples/cham-conformance-node.mjs",
     "html-mirror": "node examples/html-mirror-node.mjs",
     "wasm-init": "node examples/wasm-init-node.mjs",
     "batch": "node examples/batch-node.mjs",
