@@ -112,7 +112,7 @@ export type LaneModel = SelagraphModel | LatexModel | RstModel | ChamModel;
  * parse lane. */
 export type MirrorModel = { type: string } & Record<string, unknown>;
 
-/** One CHAM validation diagnostic (`validateCham`), CHAM001–CHAM012. */
+/** One CHAM validation diagnostic (`validateCham`), CHAM001–CHAM016. */
 export interface ChamDiagnostic {
   code: string;
   anchor?: string;
