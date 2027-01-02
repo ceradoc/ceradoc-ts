@@ -334,6 +334,14 @@
         engine.to_cham(input)
     }
 
+    /// Validate CHAM input and return the diagnostics JSON list
+    /// (`CHAM001`–`CHAM012`).
+    #[wasm_bindgen(js_name = validateCham)]
+    pub fn validate_cham(input: &str) -> Result<String, String> {
+        let engine = ceradoc_core::Engine::new(CHAM_ARTIFACT)?;
+        to_json(&engine.validate_cham(input)?)
+    }
+
     /// CHAM -> Markdown bytes-in/bytes-out conversion.
     #[wasm_bindgen(js_name = convertChamToMarkdown)]
     pub fn convert_cham_to_markdown(input: &str) -> Result<String, String> {

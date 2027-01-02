@@ -80,6 +80,23 @@ async function main() {
     failures.push('asciidoc -> markdown output differs from convertAsciidocToMarkdown');
   }
 
+  // 6. CHAM is a batch lane in both directions (#101).
+  const chamRequest = {
+    input: "---\nid: '85'\ntitle: 小池\ngenre: poetry\n---\n\n{1}泉眼{/1}無聲惜細流。\n",
+    from: 'cham',
+    to: 'markdown',
+  };
+  const chamBatch = ceradoc.convertMany([
+    chamRequest,
+    { input: '# T\n\nHello.\n', from: 'markdown', to: 'cham' },
+  ]);
+  if (!chamBatch[0]?.ok || !chamBatch[0].output.includes('泉眼無聲惜細流')) {
+    failures.push(`cham -> markdown batch item failed: ${JSON.stringify(chamBatch[0])}`);
+  }
+  if (!chamBatch[1]?.ok || !chamBatch[1].output.includes('Hello.')) {
+    failures.push(`markdown -> cham batch item failed: ${JSON.stringify(chamBatch[1])}`);
+  }
+
   if (failures.length > 0) {
     console.error(`\n${failures.length} failure(s):`);
     for (const failure of failures) console.error(`  ${failure}`);

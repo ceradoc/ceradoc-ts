@@ -31,6 +31,7 @@ import init, {
   convertRstToAsciidoc as wasmConvertRstToAsciidoc,
   parseCham as wasmParseCham,
   parseChamToCore as wasmParseChamToCore,
+  validateCham as wasmValidateCham,
   chamToCore as wasmChamToCore,
   chamFromCore as wasmChamFromCore,
   serializeChamModel as wasmSerializeChamModel,
@@ -111,11 +112,21 @@ export type LaneModel = SelagraphModel | LatexModel | RstModel | ChamModel;
  * parse lane. */
 export type MirrorModel = { type: string } & Record<string, unknown>;
 
+/** One CHAM validation diagnostic (`validateCham`), CHAM001–CHAM012. */
+export interface ChamDiagnostic {
+  code: string;
+  anchor?: string;
+  line?: number;
+  column?: number;
+  severity: string;
+  message: string;
+}
+
 /** Formats this build converts between. */
-export type Format = 'asciidoc' | 'markdown' | 'selagraph' | 'latex' | 'rst';
+export type Format = 'asciidoc' | 'markdown' | 'selagraph' | 'latex' | 'rst' | 'cham';
 
 /** One batch conversion request: a document, its source format and its
- * target format. Every pair of the five formats converts. */
+ * target format. Every pair of the six formats converts. */
 export interface ConvertRequest {
   input: string;
   from: Format;
@@ -391,6 +402,17 @@ export interface CeradocEngine {
   serializeCoreToCham(core: ModelInput<CoreModel>): string;
   /** Parse CHAM input and serialize back to CHAM text. */
   toCham(input: string): string;
+  /** Validate CHAM input and return the CHAM001–CHAM012 diagnostics. */
+  validateCham(input: string): ChamDiagnostic[];
+  /** Load a CHAM piece folder (primary `text.cham.md` + secondary
+   * `*.cham.md` annotations + `part-*.cham.md` parts + nearest-ancestor
+   * `book.yaml` defaults) into one merged CHAM format model.
+   *
+   * `source` is either a directory path (Node.js only; the folder is read
+   * synchronously) or an in-memory map of file names to their text. In the
+   * map form `bookYaml` supplies the inherited `book.yaml` text, or a
+   * `book.yaml` / `../book.yaml` entry is used when present. */
+  loadChamPiece(source: string | Record<string, string>, bookYaml?: string): ChamModel;
   /** CHAM -> Markdown bytes-in/bytes-out conversion. */
   convertChamToMarkdown(input: string): string;
   /** CHAM -> AsciiDoc bytes-in/bytes-out conversion. */
@@ -460,6 +482,171 @@ export interface CeradocEngine {
   /** The runtime's JSON Schema for the imported vocabulary (`root` empty for
    * the inferred root). */
   lmlSchemaJson(importTable: LmlVocabulary | string, root?: string): Record<string, unknown>;
+}
+
+interface NodeFileSystem {
+  readdirSync(path: string): string[];
+  readFileSync(path: string, encoding: 'utf8'): string;
+  existsSync(path: string): boolean;
+}
+
+interface NodePath {
+  join(...parts: string[]): string;
+  dirname(path: string): string;
+}
+
+function nodeBuiltin<T>(name: string): T | null {
+  const proc = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process;
+  if (typeof proc?.getBuiltinModule !== 'function') return null;
+  return proc.getBuiltinModule(name) as T;
+}
+
+function nodePathApi(what: string): { fs: NodeFileSystem; path: NodePath } {
+  const fs = nodeBuiltin<NodeFileSystem>('node:fs');
+  const path = nodeBuiltin<NodePath>('node:path');
+  if (!fs || !path) {
+    throw new Error(
+      `${what} requires a Node.js runtime; pass an in-memory file map instead`,
+    );
+  }
+  return { fs, path };
+}
+
+function readPieceDirectory(dir: string): Record<string, string> {
+  const { fs, path } = nodePathApi('loadChamPiece(directory)');
+  const files: Record<string, string> = {};
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.cham.md')).sort()) {
+    files[name] = fs.readFileSync(path.join(dir, name), 'utf8');
+  }
+  return files;
+}
+
+function readAncestorBookYaml(dir: string): string | undefined {
+  const { fs, path } = nodePathApi('loadChamPiece(directory)');
+  let current = dir;
+  for (;;) {
+    const candidate = path.join(current, 'book.yaml');
+    if (fs.existsSync(candidate)) return fs.readFileSync(candidate, 'utf8');
+    const parent = path.dirname(current);
+    if (parent === current) return undefined;
+    current = parent;
+  }
+}
+
+function toInteger(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value);
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value.trim());
+    return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
+  }
+  return null;
+}
+
+function nonEmptyString(value: unknown): boolean {
+  return typeof value === 'string' && value.length > 0;
+}
+
+function loadChamPieceData(
+  engine: CeradocEngine,
+  files: Record<string, string>,
+  bookYaml?: string,
+): ChamModel {
+  const primarySource = files['text.cham.md'];
+  if (primarySource === undefined) {
+    throw new Error('missing text.cham.md in piece folder');
+  }
+  const primary = engine.parseCham(primarySource) as ChamModel & Record<string, any>;
+  const frontmatter = (primary.frontmatter ?? {}) as Record<string, any>;
+  if (nonEmptyString(frontmatter.base) || frontmatter.part !== undefined && frontmatter.part !== null) {
+    throw new Error('text.cham.md: expected primary frontmatter in text.cham.md');
+  }
+  const markerIds = new Set<number>(
+    (Array.isArray(primary.markers) ? primary.markers : [])
+      .map((marker: any) => toInteger(marker?.id))
+      .filter((id): id is number => id !== null),
+  );
+  const mergedSections: any[] = Array.isArray(primary.sections) ? [...primary.sections] : [];
+  const parts: Array<{ order: number; doc: any }> = [];
+  const names = Object.keys(files)
+    .filter((name) => name.endsWith('.cham.md') && name !== 'text.cham.md')
+    .sort();
+  for (const name of names) {
+    const doc = engine.parseCham(files[name]) as ChamModel & Record<string, any>;
+    const meta = (doc.frontmatter ?? {}) as Record<string, any>;
+    if (name.startsWith('part-') && meta.part !== undefined && meta.part !== null) {
+      parts.push({ order: toInteger(meta.part) ?? 0, doc });
+      continue;
+    }
+    if (!nonEmptyString(meta.base)) continue;
+    for (const section of Array.isArray(doc.sections) ? doc.sections : []) {
+      for (const entry of Array.isArray(section?.entries) ? section.entries : []) {
+        const target = entry?.target;
+        if (target?.type === 'marker') {
+          const markerId = toInteger(target.marker_id);
+          if (markerId !== null && !markerIds.has(markerId)) {
+            throw new Error(
+              `Subordinate ${name} references marker {${markerId}} not in primary text`,
+            );
+          }
+        }
+      }
+    }
+    mergedSections.push(...(Array.isArray(doc.sections) ? doc.sections : []));
+  }
+  if (mergedSections.length > 0) primary.sections = mergedSections;
+  if (parts.length > 0) {
+    parts.sort((a, b) => a.order - b.order);
+    primary.parts = parts.map((part) => part.doc);
+  }
+  applyBookDefaults(primary, bookYaml, engine);
+  return primary;
+}
+
+function applyBookDefaults(
+  primary: Record<string, any>,
+  bookYaml: string | undefined,
+  engine: CeradocEngine,
+): void {
+  if (!bookYaml) return;
+  const frontmatter = primary.frontmatter;
+  if (!frontmatter || typeof frontmatter !== 'object') return;
+  const normalized = bookYaml.replace(/\r\n/g, '\n');
+  const synthetic = `---\n${normalized}${normalized.endsWith('\n') ? '' : '\n'}---\n`;
+  const book = ((engine.parseCham(synthetic) as any).frontmatter ?? {}) as Record<string, any>;
+  for (const key of ['contributors', 'genre', 'date']) {
+    const value = frontmatter[key];
+    const unset =
+      value === undefined ||
+      value === null ||
+      (typeof value === 'string' && value === '') ||
+      (Array.isArray(value) && value.length === 0);
+    if (unset && book[key] !== undefined && book[key] !== null) {
+      frontmatter[key] = book[key];
+    }
+  }
+}
+
+function parseToCoreForFormat(
+  engine: CeradocEngine,
+  input: string,
+  from: Format,
+): CoreModel | null {
+  switch (from) {
+    case 'asciidoc':
+      return engine.parseToCore(input);
+    case 'markdown':
+      return engine.parseMarkdownToCore(input);
+    case 'selagraph':
+      return engine.parseSelagraphToCore(input);
+    case 'latex':
+      return engine.parseLatexToCore(input);
+    case 'rst':
+      return engine.parseRstToCore(input);
+    case 'cham':
+      return engine.parseChamToCore(input);
+    default:
+      return null;
+  }
 }
 
 function asJson<T>(value: ModelInput<T>): string {
@@ -641,6 +828,18 @@ export async function initCeradoc(
     toCham(input: string): string {
       return wasmToCham(input);
     },
+    validateCham(input: string): ChamDiagnostic[] {
+      return parseModel<ChamDiagnostic[]>(wasmValidateCham(input));
+    },
+    loadChamPiece(source: string | Record<string, string>, bookYaml?: string): ChamModel {
+      const files = typeof source === 'string' ? readPieceDirectory(source) : source;
+      const book =
+        bookYaml ??
+        (typeof source === 'string'
+          ? readAncestorBookYaml(source)
+          : files['book.yaml'] ?? files['../book.yaml']);
+      return loadChamPieceData(engine, files, book);
+    },
     convertChamToMarkdown(input: string): string {
       return wasmConvertChamToMarkdown(input);
     },
@@ -773,6 +972,28 @@ export async function initCeradoc(
       }
       if (from === 'rst' && to === 'asciidoc') {
         return engine.convertRstToAsciidoc(input);
+      }
+      if (from === 'cham' && to === 'markdown') {
+        return engine.convertChamToMarkdown(input);
+      }
+      if (from === 'cham' && to === 'asciidoc') {
+        return engine.convertChamToAsciidoc(input);
+      }
+      if (from === 'cham' && to === 'cham') {
+        return engine.toCham(input);
+      }
+      if (from === 'cham' && to === 'selagraph') {
+        return engine.serializeCoreToSelagraph(engine.parseChamToCore(input));
+      }
+      if (from === 'cham' && to === 'latex') {
+        return engine.serializeCoreToLatex(engine.parseChamToCore(input));
+      }
+      if (from === 'cham' && to === 'rst') {
+        return engine.serializeCoreToRst(engine.parseChamToCore(input));
+      }
+      if (to === 'cham') {
+        const core = parseToCoreForFormat(engine, input, from);
+        if (core) return engine.serializeCoreToCham(core);
       }
       throw new Error(`unsupported conversion: ${from} -> ${to}`);
     },
